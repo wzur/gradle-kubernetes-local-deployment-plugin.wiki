@@ -8,6 +8,8 @@ This repository is a documentation-only wiki. Do not treat it as a software proj
 - Preserve technical meaning and intent.
 - Keep Markdown clean, readable, and consistent.
 - Prefer concise, precise wording for technical readers.
+- Use the `References` section in [Home.md](../Home.md) as a reference-style link block at the end of the page.
+- Format the `References` section as a Markdown list of links using the pattern `* [Name][reference] - description`, followed by a matching definition block such as `[reference]: https://example.com "Optional title"`.
 - Do not invent code, build steps, tooling, or project structure.
 
 ## Scope
