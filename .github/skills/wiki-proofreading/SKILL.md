@@ -1,0 +1,29 @@
+---
+name: wiki-proofreading
+description: "Proofread changes to this project's wiki pages. Use when reviewing, editing, or checking changed Markdown for grammar, spelling, punctuation, clarity, consistency, and clean formatting while preserving technical meaning."
+argument-hint: "[optional page or change to review]"
+---
+
+# Wiki Proofreading
+
+Proofread wiki-page changes for this documentation-only repository. Follow the project guidance in [copilot-instructions.md](../../copilot-instructions.md).
+
+## Workflow
+
+1. Determine the requested scope. If the user supplied a page or diff, use it; otherwise identify changed wiki Markdown files from the working-tree and branch diffs.
+2. Read each relevant diff with enough surrounding content to understand the passage. Check the full page when needed for terminology, tone, and consistency.
+3. Review for:
+   - Grammar, spelling, punctuation, and usage.
+   - Clear, concise wording for technical readers.
+   - Consistent terminology and capitalization within the wiki.
+   - Markdown structure, links, headings, lists, code spans, and fenced blocks.
+   - Accidental changes to technical meaning, intent, or examples.
+4. Treat technical details as claims to preserve, not invitations to redesign. Do not invent facts, code, build steps, tooling, or project structure. Flag ambiguity or apparent technical inconsistency rather than guessing at a correction.
+5. Report only actionable issues introduced by the changes. For each, identify the page and line, explain the problem briefly, and offer a suggested correction. If the changes read well, say so concisely.
+6. Do not modify files during a proofreading review unless the user explicitly asks for edits. When asked to edit, make only the necessary wording or formatting changes and preserve the author's intent.
+
+## Scope
+
+- Keep work within wiki documentation and wording improvements.
+- Give particular care to [Home.md](../../../Home.md), the wiki's main entry point.
+- Do not propose code changes, Gradle tasks, CI, tests, or unrelated development advice.
