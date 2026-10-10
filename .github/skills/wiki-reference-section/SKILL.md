@@ -12,14 +12,12 @@ Create or update the `References` section for this documentation-only wiki. Foll
 
 1. Identify the target page and locate all existing inline links that are relevant to the content.
 2. Preserve the original technical meaning, intent, and source context; do not invent new references or facts.
-3. If the page already has a `References` section, update it instead of adding duplicates.
+3. If the page already has a `References` section, skip updating it instead of adding duplicates.
 4. Convert the relevant links into a clean reference-style block at the end of the page using this pattern:
    - `* [Name] - description`
    - `[Name]: https://example.com "Optional title"`
-   - keep items in the order they appear in the page, unless a more logical order is obvious.
+   - sort the items alphabetically in the reference list, and keep the link definitions in the same order as they appear in the list.
 5. Prefer `[Name]` labels that are clear and concise, and keep the descriptions useful for technical readers.
-6. Improve grammar, punctuation, and readability around the surrounding prose without changing the author's intent.
-7. Keep the final Markdown clean, readable, and consistent with the rest of the wiki.
 
 ## Scope
 
