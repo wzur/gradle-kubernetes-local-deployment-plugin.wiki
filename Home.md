@@ -35,7 +35,7 @@ The structure of <https://github.com/wzur/gradle-kubernetes-local-deployment-plu
 gradle init --type kotlin-gradle-plugin  --dsl kotlin
 ```
 
-This creates a basic structure and a first dummy implementation of a plugin. When I got that, I wanted to use shared build logic. For that, I generated another project with the help of Gradle `init`:
+This created a basic structure and the first dummy implementation of a plugin. My next step was to configure shared build logic. For that, I generated another project with the help of Gradle `init`:
 
 ```shell
 gradle init --type kotlin-application  --dsl kotlin --split-project --incubating
