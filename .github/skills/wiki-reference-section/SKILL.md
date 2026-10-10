@@ -11,18 +11,24 @@ Create or update the `References` section for this documentation-only wiki. Foll
 ## Workflow
 
 1. Identify the target page and locate all existing inline links that are relevant to the content.
-2. Preserve the original technical meaning, intent, and source context; do not invent new references or facts.
-3. If the page already has a `References` section, do not add a second one; instead, add or update the missing reference entries and replace any relevant inline links in the prose with the matching reference label.
-4. When adding a reference entry, fetch the target URL content if needed to confirm the title and write a concise, accurate description; use the page's existing wording and context to keep the description faithful.
-5. Convert the relevant links into a clean reference-style block at the end of the page using this pattern:
+2. Never convert any inline link that points to a GitHub source file with a line number or range, such as `.../blob/...#L12` or `...#L10-L20`; these are source-location references, not canonical reference targets. Continue to manage whole-file GitHub links and external documentation links.
+3. Never convert any raw link inside `<` and `>`.
+4. Preserve the original technical meaning, intent, and source context; do not invent new references or facts.
+5. Preserve the visible text of every existing inline link when converting it to reference style. Do not replace an author's wording with a page title or a more canonical label. If the visible text differs from the reference entry name, use `[existing link text][Reference Name]`; use the shortcut form `[Reference Name]` only when it preserves the existing visible text. Multiple links to the same URL may retain different visible text while sharing one reference definition.
+6. If the page already has a `References` section, do not add a second one; instead, add or update the missing reference entries and convert relevant inline links without changing their visible text.
+7. When adding a reference entry, fetch the target URL content if needed to confirm the title and write a concise, accurate description; use the page's existing wording and context to keep the description faithful.
+8. Convert the relevant links into a clean reference-style block at the end of the page using this pattern:
    - `* [Name] - description`
    - `[Name]: https://example.com "Optional title"`
    - sort the items alphabetically in the reference list, and keep the link definitions in the same order as they appear in the list.
-6. Prefer `[Name]` labels that are clear and concise, and keep the descriptions useful for technical readers.
+9. Prefer clear, concise reference entry names and useful descriptions. Prefer `[Name]` when it preserves the prose; when it would change existing visible link text, preserve that text with `[existing link text][Name]` instead.
+
+For example, if `[recommended way](URL)` and `[Gradle recommendation](URL)` point to the same target, keep both phrases as written and let both link to one canonical reference entry, such as `[Composite Builds recommendation]`.
 
 ## Scope
 
 - Keep work within documentation and wording improvements.
 - Use only links that already exist in the page or are clearly implied by the page's current content.
+- Ignore GitHub source links that include line numbers; keep whole-file GitHub links eligible for the references block.
 - Give particular care to [Home.md](../../../Home.md), the wiki's main entry point.
 - Do not propose code changes, Gradle tasks, CI, tests, or unrelated development advice.

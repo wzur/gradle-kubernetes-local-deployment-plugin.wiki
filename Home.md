@@ -25,11 +25,11 @@ Another topic I wanted to learn about was how sharing the build logic works, and
 - [Composite Builds] page talks about composite builds, and how it can be used to share build logic the same way as `buildSrc` does.
 
 > [!TIP]
-> Composite builds since Gradle 9 are the [recommended way](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds) to structure and share custom build logic across projects. That link was a really good catch, deeply buried in [Best Practices] index.
+> Composite builds since Gradle 9 are the [recommended way][Composite Builds Recommendation] to structure and share custom build logic across projects. That guidance was a really good catch, deeply buried in the [Best Practices] index.
 
 ## Gradle project structure
 
-The structure of <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin> came directly from Gradle `init` task, see [Initializing the Project](https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html) documentation page in [Advanced Tutorial]:
+The structure of <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin> came directly from the Gradle `init` task, as described in the [Initializing the Project] documentation page in [Advanced Tutorial]:
 
 ```shell
 gradle init --type kotlin-gradle-plugin  --dsl kotlin
@@ -58,7 +58,7 @@ There is not much difference between `buildSrc` and `build-logic`. As Gradle doc
 
 > Ideally, there would be no difference between using buildSrc and an included build, as buildSrc is intended to behave like an implicitly available included build. However, due to historical reasons, these subtle differences still exist. As this changes, this recommendation may be revised in the future. For now, these differences can introduce confusion.
 
-See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds) for more details.
+See [Gradle recommendation][Composite Builds Recommendation] for more details.
 
 ## Convention plugins
 
@@ -89,7 +89,7 @@ The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts
 
 One sticky point I had with Spotless was I wanted it to be applied to the `build-logic` itself. I learned the hard way, you cannot apply the pre-compiled plugin (or convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
 
-Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html#header). Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
+Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [Version Catalogs]. Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
 
 ```kotlin
 plugins {
@@ -127,7 +127,7 @@ plugins {
 }
 ```
 
-This is automatically documented when a plugin is published in the [Gradle Plugin Portal](https://plugins.gradle.org/), and you can take a look at the Spotless plugin page at <https://plugins.gradle.org/plugin/com.diffplug.spotless> to see an example of it. Scroll to the bottom of that page to the `See also` section, and expand `Adding the plugin to build logic for usage in precompiled script plugins`.
+This is automatically documented when a plugin is published in the [Gradle Plugin Portal], and you can take a look at the Spotless plugin page at <https://plugins.gradle.org/plugin/com.diffplug.spotless> to see an example of it. Scroll to the bottom of that page to the `See also` section, and expand `Adding the plugin to build logic for usage in precompiled script plugins`.
 
 I used more external plugins, but Spotless was first, so it has been described in more detail.
 
@@ -139,14 +139,18 @@ I used more external plugins, but Spotless was first, so it has been described i
 * [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
 * [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
+* [Composite Builds Recommendation] - Gradle's recommendation to favor composite builds for structuring and sharing custom build logic.
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
+* [Gradle Plugin Portal] - Searchable catalog of Gradle plugins published to the Gradle ecosystem.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
+* [Initializing the Project] - First step in the `Advanced Tutorial` of the Gradle documentation.
 * [Intermediate Tutorial] - Gradle's introductory tutorial for learning the basics of a Gradle project.
 * [Kind] - A tool for running local Kubernetes clusters using Docker containers.
 * [Pre-compiled Script Plugins] - Gradle documentation about script plugins compiled ahead of time.
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
 * [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
 * [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
+* [Version Catalogs] - Gradle documentation for dependency and plugin version catalogs used across a build.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
 
 [Advanced Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Advanced Tutorial"
@@ -155,12 +159,16 @@ I used more external plugins, but Spotless was first, so it has been described i
 [Casey Muratori]: https://www.youtube.com/watch?v=8xBJPa_480Q "An interview with Casey Muratori"
 [Colima]: https://colima.run/ "Colima"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
+[Composite Builds Recommendation]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds "Favor composite builds"
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
+[Gradle Plugin Portal]: https://plugins.gradle.org/ "Gradle Plugin Portal"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
+[Initializing the Project]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Initializing the Project"
 [Intermediate Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_project.html "Intermediate Tutorial"
 [Kind]: https://kind.sigs.k8s.io/ "Kind"
 [Pre-compiled Script Plugins]: https://docs.gradle.org/current/userguide/pre_compiled_script_plugin_advanced.html "Pre-compiled Script Plugins"
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
 [Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
 [The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
+[Version Catalogs]: https://docs.gradle.org/current/userguide/version_catalogs.html "Version Catalogs"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
