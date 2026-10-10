@@ -54,7 +54,7 @@ After that, the Kotlin application skeleton was deleted.
 
 Strictly speaking, the use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima].
 
-There is not much difference between `buildSrc` and `build-logic`. As Gradle docs said:
+There is not much difference between `buildSrc` and `build-logic`. As Gradle docs say:
 
 > Ideally, there would be no difference between using buildSrc and an included build, as buildSrc is intended to behave like an implicitly available included build. However, due to historical reasons, these subtle differences still exist. As this changes, this recommendation may be revised in the future. For now, these differences can introduce confusion.
 
@@ -62,23 +62,74 @@ See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_pract
 
 ## Convention plugins
 
-These plugins are the main souce of consitency in a Gradle project. They are basically your `build.gradle(.kts)`, but it makes very easy to apply through-out subprojects. Instead of using `subprojects` or `allprojects` DSL.
+These plugins are the main source of consistency in a Gradle project. They are basically your build.gradle(.kts), and they make it straightforward to apply them throughout subprojects instead of using `subprojects` or `allprojects` DSL.
 
-In the context of [Kind] Gradle plugin, I've created [build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/main/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts), which acts as a template (or at least I would call it that way, instead of convention) which is then applied in the plugin subproject, like this:
+In the context of [Kind] Gradle plugin, I've created [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts), which acts as a template (or at least I would call it that way, instead of convention) and is then applied in the plugin subproject. The identifier of that convention plugin is its basename, like this:
 
 ```kotlin
+plugins {
+    // (...)
     id("buildlogic.kotlin-gradle-plugin-conventions")
+}
 ```
 
 see <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/build.gradle.kts#L12>.
 
-That way the common parts are easy to manage, and there is no need to copy&paste if there was another plugin in the same repository.
+That way the common parts are easier to manage, and there is no need to copy&paste if there was another plugin subproject in the same repository.
 
 > [!NOTE]
-> As I stated elsewhere, there is just one plugin project for now, so that setup is an overkill for this repository. However you can apply the same concept for configuration of a Java plugin for an application, and that's why `gradle init` for a Kotlin, or Java application, make a good use of it.
+> As I stated elsewhere, there is just one plugin project for now, so that setup is an overkill for this repository. However, you can apply the same concept to the configuration of a Java plugin for an application, and that is why `gradle init` for a Kotlin or Java application makes good use of it. For more information, see [Pre-compiled Script Plugins].
 
-For more information, see [Pre-compiled Script Plugins].
+Another use-case I wanted to try was a shared configuration of an external Gradle plugin. I chose [Spotless Gradle Plugin]. There was nothing particularly special about it, I just liked the idea of formatting the code, so it actually does something meaningful.
 
+The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts). I wanted this plugin to be applied automatically by all my plugin subprojects, so I've added it to the [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts#L7-L9). I don't want to cover its configuration here, because it is outside the scope of this document. Please take a look at the [Spotless Gradle Plugin] page and read its documentation.
+
+> [!NOTE]
+> The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
+
+One sticky point I had with Spotless was I wanted it to be applied to the `build-logic` itself. I learned the hard way, you cannot apply the pre-compiled plugin (or convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
+
+Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [version catalog](https://docs.gradle.org/current/userguide/version_catalogs.html#header). Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
+
+```kotlin
+plugins {
+    // (...)
+
+    // apply spotless plugin to itself
+    alias(libs.plugins.spotless)
+}
+```
+
+but it didn't work. Instead, you have to add an entry in `[libraries]`, like a normal library dependency:
+
+```toml
+[versions]
+spotless-gradle-plugin = "8.10.2"
+
+[libraries]
+spotless-gradle-plugin = { module = "com.diffplug.spotless:com.diffplug.spotless.gradle.plugin", version.ref = "spotless-gradle-plugin" }
+```
+
+and subsequently declare it as an implementation dependency in the `build-logic` [build.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/build.gradle.kts#L25):
+
+```kotlin
+dependencies {
+    // (...)
+    implementation(libs.spotless.gradle.plugin)
+}
+```
+
+This allows to use the Spotless plugin in the convention [buildlogic.spotless-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts#L8) plugin:
+
+```kotlin
+plugins {
+    id("com.diffplug.spotless")
+}
+```
+
+This is automatically documented when a plugin is published in the [Gradle Plugin Portal](https://plugins.gradle.org/), and you can take a look at the Spotless plugin page at <https://plugins.gradle.org/plugin/com.diffplug.spotless> to see an example of it. Scroll to the bottom of that page to the `See also` section, and expand `Adding the plugin to build logic for usage in precompiled script plugins`.
+
+I used more external plugins, but Spotless was first, so it has been described in more detail.
 
 ## References
 
@@ -94,6 +145,7 @@ For more information, see [Pre-compiled Script Plugins].
 * [Kind] - A tool for running local Kubernetes clusters using Docker containers.
 * [Pre-compiled Script Plugins] - Gradle documentation about script plugins compiled ahead of time.
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
+* [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
 * [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
 
@@ -109,5 +161,6 @@ For more information, see [Pre-compiled Script Plugins].
 [Kind]: https://kind.sigs.k8s.io/ "Kind"
 [Pre-compiled Script Plugins]: https://docs.gradle.org/current/userguide/pre_compiled_script_plugin_advanced.html "Pre-compiled Script Plugins"
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
+[Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
 [The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
