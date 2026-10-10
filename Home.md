@@ -12,7 +12,7 @@ It will come as no surprise that I started with the [Gradle User Manual]. The ma
 
 From the Gradle plugin author point of view, the most interesting material is in the [Creating Plugin] section:
 
-- [Pre-compiled Script Plugins] page explains those _magic_ convention plugins I saw in `buildSrc` or in `build-logic` folders in Gradle project at work,
+- [Pre-compiled Script Plugins] page explains those _magic_ convention plugins I saw in `buildSrc` or `build-logic` folders in a Gradle project at work,
 - [Binary Plugin] and all pages after that in the [Creating Plugin] section show how to write one.
 
 The [Intermediate Tutorial] also has a very interesting [Writing Plugins] page, which is a much shorter version of the above, and it ends with a link to the [Creating Plugin] page.
@@ -35,13 +35,13 @@ The structure of <https://github.com/wzur/gradle-kubernetes-local-deployment-plu
 gradle init --type kotlin-gradle-plugin  --dsl kotlin
 ```
 
-This creates a basic structure and first dummy implementation of a plugin. When I got that, I wanted to use shared build logic. For that I generated another project with the help of Gradle `init`:
+This creates a basic structure and a first dummy implementation of a plugin. When I got that, I wanted to use shared build logic. For that, I generated another project with the help of Gradle `init`:
 
 ```shell
 gradle init --type kotlin-application  --dsl kotlin --split-project --incubating
 ```
 
-The trick was to use `--incubating` argument to get Gradle to create `build-logic` composite build, instead of `buildSrc` folder. Once I had that, I simply copied `build-logic` folder to the plugin project, and copied a fragment of Kotlin DSL from `settings.gradle.kts` in the root folder to the same file in the plugin project:
+The trick was to use the `--incubating` argument to get Gradle to create a `build-logic` composite build instead of a `buildSrc` folder. Once I had that, I simply copied the `build-logic` folder to the plugin project and copied a fragment of Kotlin DSL from `settings.gradle.kts` in the root folder to the same file in the plugin project:
 
 ```kotlin
 pluginManagement {
@@ -50,9 +50,9 @@ pluginManagement {
 }
 ```
 
-After that the Kotlin application skeleton was deleted.
+After that, the Kotlin application skeleton was deleted.
 
-Strictly speaking, use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima](https://colima.run/)
+Strictly speaking, the use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima](https://colima.run/).
 
 There is not much difference between `buildSrc` and `build-logic`. As Gradle docs said:
 
