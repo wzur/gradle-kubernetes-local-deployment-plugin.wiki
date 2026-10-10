@@ -19,6 +19,14 @@ The [Intermediate Tutorial] also has a very interesting [Writing Plugins] page, 
 
 The [Advanced Tutorial] is all about writing a binary plugin.
 
+Another topic I wanted to learn about was sharing the build logic works, and there are two main entries:
+
+- [Sharing Build Logic](https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html) page explains what `buildSrc` is and how it is special for Gradle
+- [Composite Builds](https://docs.gradle.org/current/userguide/composite_builds.html) page talks about composite builds, and how it can be used to share build logic the same way as `buildSrc` does.
+
+> [!TIP]
+> Composite builds since Gradle 9 are the [recommended way](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds) to structure and share custom build logic across projects. That link was a really good catch, deeply buried in [Best Practices](https://docs.gradle.org/current/userguide/best_practices_index.html) index.
+
 ## References
 
 * [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
