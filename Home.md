@@ -1,6 +1,6 @@
 This project started as an effort to learn more about Gradle internals.
 
-It is a by-product of a take-home task during a recruitment process. Another motivation was to understand some of the Gradle internals, such as convention plugins and the `buildSrc` or `build-logic` folders I had seen in other Gradle projects.
+It is a by-product of a take-home task during a recruitment process, which asked to start a local Kubernetes service, and I liked [Kind] the most. Another motivation was to understand some of the Gradle internals, such as convention plugins and the `buildSrc` or `build-logic` folders I had seen in other Gradle projects.
 
 As a side note, after the first version of the plugin had been created, I watched [Casey Muratori] on [The Pragmatic Engineer]. In that interview, Casey talks about understanding the internals of hardware, how learning to read assembly code can help, and how satisfying that can be. I had exactly that feeling about Gradle.
 
@@ -73,6 +73,7 @@ See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_pract
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
 * [Intermediate Tutorial] - Gradle's introductory tutorial for learning the basics of a Gradle project.
+* [Kind] - A tool for running local Kubernetes clusters using Docker containers.
 * [Pre-compiled Script Plugins] - Gradle documentation about script plugins compiled ahead of time.
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
 * [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
@@ -87,6 +88,7 @@ See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_pract
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
 [Intermediate Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_project.html "Intermediate Tutorial"
+[Kind]: https://kind.sigs.k8s.io/ "Kind"
 [Pre-compiled Script Plugins]: https://docs.gradle.org/current/userguide/pre_compiled_script_plugin_advanced.html "Pre-compiled Script Plugins"
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
 [The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
