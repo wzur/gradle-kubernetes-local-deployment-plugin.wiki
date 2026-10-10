@@ -17,7 +17,7 @@ Proofread wiki-page changes for this documentation-only repository. Follow the p
    - Clear, concise wording for technical readers.
    - Consistent terminology and capitalization within the wiki.
    - Markdown structure, links, headings, lists, code spans, fenced blocks, and the `References` section format.
-   - The `References` section should appear at the end of the page and use reference-style links in the form `* [Name][reference] - description`, with matching definitions like `[reference]: https://example.com "Optional title"`.
+   - The `References` section should appear at the end of the page and use reference-style links in the form `* [Name] - description`, with matching definitions like `[Name]: https://example.com "Optional title"`. Prefer `[Name]` over `[Name][reference]`.
    - Accidental changes to technical meaning, intent, or examples.
 4. Treat technical details as claims to preserve, not invitations to redesign. Do not invent facts, code, build steps, tooling, or project structure. Flag ambiguity or apparent technical inconsistency rather than guessing at a correction.
 5. Report only actionable issues introduced by the changes. For each, identify the page and line, explain the problem briefly, and offer a suggested correction. If the changes read well, say so concisely.
