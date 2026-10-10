@@ -60,6 +60,24 @@ There is not much difference between `buildSrc` and `build-logic`. As Gradle doc
 
 See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds) for more details.
 
+## Convention plugins
+
+These plugins are the main souce of consitency in a Gradle project. They are basically your `build.gradle(.kts)`, but it makes very easy to apply through-out subprojects. Instead of using `subprojects` or `allprojects` DSL.
+
+In the context of [Kind] Gradle plugin, I've created [build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/main/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts), which acts as a template (or at least I would call it that way, instead of convention) which is then applied in the plugin subproject, like this:
+
+```kotlin
+    id("buildlogic.kotlin-gradle-plugin-conventions")
+```
+
+see <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/build.gradle.kts#L12>.
+
+That way the common parts are easy to manage, and there is no need to copy&paste if there was another plugin in the same repository.
+
+> [!NOTE]
+> As I stated elsewhere, there is just one plugin project for now, so that setup is an overkill for this repository. However you can apply the same concept for configuration of a Java plugin for an application, and that's why `gradle init` for a Kotlin, or Java application, make a good use of it.
+
+For more information, see [Pre-compiled Script Plugins].
 
 
 ## References
