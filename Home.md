@@ -52,7 +52,7 @@ pluginManagement {
 
 After that, the Kotlin application skeleton was deleted.
 
-Strictly speaking, the use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima](https://colima.run/).
+Strictly speaking, the use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima].
 
 There is not much difference between `buildSrc` and `build-logic`. As Gradle docs said:
 
@@ -68,6 +68,7 @@ See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_pract
 * [Best Practices] - Gradle recommendations and guidance for structuring builds effectively.
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
 * [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
+* [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
@@ -81,6 +82,7 @@ See [Gradle recommendation](https://docs.gradle.org/current/userguide/best_pract
 [Best Practices]: https://docs.gradle.org/current/userguide/best_practices_index.html "Best Practices"
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
 [Casey Muratori]: https://www.youtube.com/watch?v=8xBJPa_480Q "An interview with Casey Muratori"
+[Colima]: https://colima.run/ "Colima"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
