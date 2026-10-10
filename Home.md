@@ -87,7 +87,7 @@ The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts
 > [!NOTE]
 > The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
 
-One sticky point I had with Spotless was I wanted it to be applied to the `build-logic` itself. I learned the hard way, you cannot apply the pre-compiled plugin (or convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
+One sticky point I had with Spotless was I wanted it to be applied to the `build-logic` itself. I learned the hard way, you cannot apply the pre-compiled plugin (another name for a convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
 
 Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [Version Catalogs]. Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
 
