@@ -54,7 +54,7 @@ After that, the Kotlin application skeleton was deleted.
 
 Strictly speaking, the use of shared build logic **is** overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima].
 
-There is not much difference between `buildSrc` and `build-logic`. As Gradle docs say:
+There is not much difference between `buildSrc` and `build-logic`. As the Gradle documentation says:
 
 > Ideally, there would be no difference between using buildSrc and an included build, as buildSrc is intended to behave like an implicitly available included build. However, due to historical reasons, these subtle differences still exist. As this changes, this recommendation may be revised in the future. For now, these differences can introduce confusion.
 
