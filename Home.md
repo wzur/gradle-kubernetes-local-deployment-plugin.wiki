@@ -4,7 +4,7 @@ It is a by-product of a take-home task during a recruitment process, which asked
 
 As a side note, after the first version of the plugin had been created, I watched [Casey Muratori] on [The Pragmatic Engineer]. In that interview, Casey talks about understanding the internals of hardware, how learning to read assembly code can help, and how satisfying that can be. I had exactly that feeling about Gradle.
 
-So, if you want to follow in my footsteps, here it is. From beginner to beginner.
+So, if you want to follow in my footsteps, here it is. From one beginner to another.
 
 ## Gradle documentation
 
