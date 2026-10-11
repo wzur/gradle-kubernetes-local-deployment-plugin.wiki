@@ -294,20 +294,20 @@ It looks easy enough. Any other simple properties look the same. But I wanted mo
 
 During plugin testing, I quickly realized it would be useful to cache Docker images downloaded by Kind clusters on my laptop. Initially, I would start a cluster, which would download a Postgres image for a test deployment. After a while I would destroy the cluster and start it again. Downloading that image took about 30 seconds (I measured!). I knew about [Local Registry] and decided to implement that approach in the plugin. I don't want to duplicate information from that page, so please read it if you are curious about how it works.
 
-Reading the [Gradle collection] page showed me that I needed a collection to define the Docker registries to mirror or cache, downloaded images. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL? It turns out Gradle has that covered already. It provides the [ObjectFactory] and [NamedDomainObjectContainer] types (both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
+Reading the [Gradle collection] page showed me that I needed a collection like this to define a list of Docker registries for caching downloaded images. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL? It turns out Gradle has that covered already. It provides the [ObjectFactory] and [NamedDomainObjectContainer] types (both are interfaces, actually). An instance of [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
 
 ```kotlin
 abstract class KindExtension @Inject constructor(objects: ObjectFactory)
 ```
 
-Then you use it to create a [container like property](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L47).
+Then you use it to create a [container-like property](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L47).
 
 ```kotlin
     val mirrorDockerRegistries: MirrorDockerRegistries = MirrorDockerRegistries(objects)
     fun mirrorDockerRegistries(action: Action<in MirrorDockerRegistries>) = action.execute(mirrorDockerRegistries)
 ```
 
-As you can see, [KindExtension] uses [MirrorDockerRegistries](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L50-L107), instead of [MirrorDockerRegistry]. In fact, it would have been [NamedDomainObjectContainer], had I not wanted to add some helper functions inside `mirrorDockerRegistries` DSL.
+As you can see, [KindExtension] uses [MirrorDockerRegistries](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L50-L107), rather than [MirrorDockerRegistry]. In fact, it would have been a [NamedDomainObjectContainer], had I not wanted to add some helper functions inside the `mirrorDockerRegistries` DSL.
 
 Let's take a look at that additional class:
 
