@@ -56,7 +56,7 @@ Strictly speaking, the use of shared build logic **is** overkill, but I wanted t
 
 There is not much difference between `buildSrc` and `build-logic`. As the Gradle documentation says:
 
-> Ideally, there would be no difference between using buildSrc and an included build, as buildSrc is intended to behave like an implicitly available included build. However, due to historical reasons, these subtle differences still exist. As this changes, this recommendation may be revised in the future. For now, these differences can introduce confusion.
+> Ideally, there would be no difference between using `buildSrc` and an included build, as `buildSrc` is intended to behave like an implicitly available included build. However, due to historical reasons, these subtle differences still exist. As this changes, this recommendation may be revised in the future. For now, these differences can introduce confusion.
 
 See [Gradle recommendation][Composite Builds Recommendation] for more details.
 
