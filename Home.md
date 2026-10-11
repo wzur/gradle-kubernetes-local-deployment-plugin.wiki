@@ -226,7 +226,7 @@ It is relatively short, because [another class][StartKindTask] does the actual w
 
 I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to initialise variables in a (very) lazy way. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
 
-Other tasks work in a similar way, and I'm going to leave you to explore them on your own.
+Other tasks work similarly, and I'm going to leave you to explore them on your own.
 
 ### Task classes
 
@@ -266,10 +266,136 @@ For more information about annotations, lazy initialisation, and other interesti
 
 ### Plugin extensions
 
-TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header][Plugin Extensions]
+So far I have covered infrastructure of the [Kind] Gradle project (convention plugins), the plugin itself, and now it is time for its DSL. For whatever reason Gradle calls it [Plugin Extensions]. That plugin's DSL is what allows you, as a plugin user, to configure its behaviour, set different values from its defaults (erm - well, conventions).
+
+The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28) class. Gradle makes it straightforward to create Kotlin class for an extension. You don't have to implement much, an abstract class with abstract properties is enough, Gradle will provide their implementation on-demand. Take a loot at the [KindExtension] class:
+
+```kotlin
+abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
+    // (...)
+
+    abstract val clusterName: Property<String>
+    abstract val kubernetesVersion: Property<String>
+
+    // (...)
+}
+```
+
+There is really no implementation details, as everything needed is provided by Gradle based on the properties. You can see it uses `Property` class, for lazy initialisation, just like tasks do. The names of properties become part for `kind` DSL, and that's why it is possible to configure it like that:
+
+```kotlin
+kind {
+    clusterName = "test-cluster"
+    kubernetesVersion = "1.36.1"
+}
+```
+
+It looks easy enough. Any other simple properties look the same. But I wanted more.
+
+During plugin tests I noticed fairly quickly it would be good if Docker images downloaded by Kubernetes clusters started by Kind were cached on my laptop. Initially I would start a cluster, which would download Postgres image for a test deployment, destroy the cluster, start again. Downloading of that Postgres image took about 30 seconds (I measured!). I knew about [Local Registry] and I decided I would implement that approach in the plugin. I don't want to duplicate information from that page, so please read it, if you are curious how that works.
+
+When I read the [Gradle collection] page I saw I needed one to define for caching Docker registries. The [MirrorDockerRegistry] class implements DSL for Gradle, but how to wire that into `kind` DSL? It turns out Gradle has that covered already. It comes with the [ObjectFactory] and [NamedDomainObjectContainer] classes (well - they both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
+
+```kotlin
+abstract class KindExtension @Inject constructor(objects: ObjectFactory)
+```
+
+Then you use it to create a [container like property](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L47).
+
+```kotlin
+    val mirrorDockerRegistries: MirrorDockerRegistries = MirrorDockerRegistries(objects)
+    fun mirrorDockerRegistries(action: Action<in MirrorDockerRegistries>) = action.execute(mirrorDockerRegistries)
+```
+
+As you can see, [KindExtension] uses [MirrorDockerRegistries](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L50-L107), instead of [MirrorDockerRegistry]. In fact, it would have been [NamedDomainObjectContainer], had I not wanted to add some helper functions inside `mirrorDockerRegistries` DSL.
+
+Let's take a look at that additional class:
+
+```kotlin
+class MirrorDockerRegistries(objects: ObjectFactory) : Iterable<MirrorDockerRegistry> {
+
+    private val container: NamedDomainObjectContainer<MirrorDockerRegistry> =
+      objects.domainObjectContainer(MirrorDockerRegistry::class.java)
+
+    fun dockerHub(): NamedDomainObjectProvider<MirrorDockerRegistry> =
+      container.register(
+        "docker.io",
+        Action<MirrorDockerRegistry> {
+            registryUrl.set("https://registry-1.docker.io")
+            aliases.add("registry-1.docker.io")
+        },
+      )
+
+    /*
+     * This overload is used by Groovy DSL.
+     */
+    fun register(
+      name: String,
+      action: Action<in MirrorDockerRegistry>,
+    ): NamedDomainObjectProvider<MirrorDockerRegistry> = container.register(name, action)
+
+    fun register(
+      name: String,
+      configure: Closure<*>,
+    ): NamedDomainObjectProvider<MirrorDockerRegistry> =
+      container.register(name) {
+          configure.delegate = this
+          configure.resolveStrategy = Closure.DELEGATE_FIRST
+          configure.call()
+      }
+
+    /*
+     * This overload gives Kotlin DSL a receiver-style lambda.
+     *
+     * @JvmName avoids a JVM signature clash with the Action overload.
+     */
+    @JvmName("registerWithKotlinConfiguration")
+    fun register(
+      name: String,
+      configure: MirrorDockerRegistry.() -> Unit,
+    ): NamedDomainObjectProvider<MirrorDockerRegistry> = container.register(name, configure)
+
+    /*
+     * This overload gives Kotlin DSL a receiver-style lambda.
+     */
+    fun register(name: String): NamedDomainObjectProvider<MirrorDockerRegistry> = container.register(name)
+
+    fun named(name: String): NamedDomainObjectProvider<MirrorDockerRegistry> = container.named(name)
+
+    fun configureEach(action: Action<in MirrorDockerRegistry>) {
+        container.configureEach(action)
+    }
+
+    override fun iterator(): Iterator<MirrorDockerRegistry> = container.iterator()
+
+    fun isNotEmpty(): Boolean = container.isNotEmpty()
+}
+```
+
+It looks like an example of the [decorator pattern][Decorator pattern], except it is really the [adapter pattern][Adapter pattern]. Why? Because of the [dockerHub](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L55) method.
+
+It turns out, if Gradle smells just whiff of the [NamedDomainObjectProvider] interface, it replaces my class with [NamedDomainObjectProvider] object at runtime. Remember when I wrote earlier _everything needed is provided by Gradle_? Well, it really does do that, and it is very thorough at it. I tried to extend `NamedDomainObjectContainer<MirrorDockerRegistry>`. Nope. I tried to implement the `NamedDomainObjectContainer` interface and use [decorator pattern]. Still nothing. Gradle complained `dockerHub` was not defined in  `NamedDomainObjectContainer`.
+
+An experienced Kotlin developer would ask why I didn't use [Kotlin Extensions]. While it worked with Kotlin DSL, it did not with Gradle DSL. I had to extend the [Iterable] interface and replicate all required methods from [NamedDomainObjectProvider].
+
+For example: [isNotEmpty](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L106) is used in [debugKind task](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L186), you might want to use [named](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L98) to search for registry by name, [register](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L96) is part of standard DSL, and so on.
+
+
+The result? You can configure the mirroring Docker registries like this:
+
+
+```kotlin
+kind {
+    mirrorDockerRegistries {
+        dockerHub()
+        register("gcr.io")
+    }
+}
+```
 
 ## References
 
+* [Adapter pattern] - Wikipedia article describing the adapter design pattern.
 * [Advanced Tutorial] - Gradle's tutorial focused on building a binary plugin.
 * [Best Practices] - Gradle recommendations and guidance for structuring builds effectively.
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
@@ -282,9 +408,11 @@ TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header]
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
 * [Composite Builds Recommendation] - Gradle's recommendation to favor composite builds for structuring and sharing custom build logic.
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
+* [Decorator pattern] - Wikipedia article describing the decorator design pattern.
 * [DefaultTask] - Gradle API base class for custom task implementations.
 * [Exec] - Gradle API task type for executing external processes.
 * [ExecOperations] - Gradle service for running external processes from custom tasks.
+* [Gradle collection] - Gradle documentation about collection types used to manage objects in build scripts and plugins.
 * [Gradle Plugin Portal] - Searchable catalog of Gradle plugins published to the Gradle ecosystem.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
 * [Idempotence] - Wikipedia article explaining the concept of idempotence.
@@ -292,18 +420,29 @@ TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header]
 * [Initializing the Project] - First step in the `Advanced Tutorial` of the Gradle documentation.
 * [Intermediate Tutorial] - Gradle's introductory tutorial for learning the basics of a Gradle project.
 * [Introduction to Plugins] - Gradle documentation explaining the plugin model and how plugins are applied in a build.
+* [Iterable] - Java API documentation for the `Iterable` interface.
 * [Kind] - A tool for running local Kubernetes clusters using Docker containers.
+* [KindExtension] - Plugin extension class that provides the `kind` DSL.
 * [KindPlugin] - Main class that implements the Gradle plugin entry point.
+* [Kotlin Extensions] - Kotlin documentation explaining how extension functions and properties add functionality to existing types.
+* [Local Registry] - Kind guide for configuring a local container image registry.
+* [MirrorDockerRegistries] - Plugin class providing the container and DSL for configuring mirrored Docker registries.
+* [MirrorDockerRegistry] - Plugin class implementing the DSL for a mirrored Docker registry.
+* [NamedDomainObjectContainer] - Gradle API interface for managing named domain objects.
+* [NamedDomainObjectProvider] - Gradle API provider for a named domain object.
+* [ObjectFactory] - Gradle API factory for creating model objects and related types.
 * [Plugin Extensions] - Gradle documentation explaining how to add an extension to a plugin.
 * [Pre-compiled Script Plugins] - Gradle documentation about script plugins compiled ahead of time.
-* [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
+* [README] - Plugin README describing its user-facing DSL.
 * [Services and Service Injection] - Gradle guide to available services and injecting them into custom types.
+* [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
 * [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
 * [StartKindTask] - Task implementation that starts a Kind cluster and wires it to the plugin extension.
 * [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
 * [Version Catalogs] - Gradle documentation for dependency and plugin version catalogs used across a build.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
 
+[Adapter pattern]: https://en.wikipedia.org/wiki/Adapter_pattern "Adapter pattern"
 [Advanced Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Advanced Tutorial"
 [Best Practices]: https://docs.gradle.org/current/userguide/best_practices_index.html "Best Practices"
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
@@ -316,9 +455,11 @@ TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header]
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
 [Composite Builds Recommendation]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds "Favor composite builds"
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
+[Decorator pattern]: https://en.wikipedia.org/wiki/Decorator_pattern "Decorator pattern"
 [DefaultTask]: https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html "DefaultTask"
 [Exec]: https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/Exec.html "Exec"
 [ExecOperations]: https://docs.gradle.org/current/javadoc/org/gradle/process/ExecOperations.html "ExecOperations"
+[Gradle collection]: https://docs.gradle.org/current/userguide/collections.html "Collections"
 [Gradle Plugin Portal]: https://plugins.gradle.org/ "Gradle Plugin Portal"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
 [Idempotence]: https://en.wikipedia.org/wiki/Idempotence "Idempotence"
@@ -326,12 +467,22 @@ TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header]
 [Initializing the Project]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Initializing the Project"
 [Intermediate Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_project.html "Intermediate Tutorial"
 [Introduction to Plugins]: https://docs.gradle.org/current/userguide/plugins.html "Introduction to Plugins"
+[Iterable]: https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html "Iterable"
 [Kind]: https://kind.sigs.k8s.io/ "Kind"
+[KindExtension]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt "KindExtension"
 [KindPlugin]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt "KindPlugin"
+[Kotlin Extensions]: https://kotlinlang.org/docs/extensions.html "Extensions"
+[Local Registry]: https://kind.sigs.k8s.io/docs/user/local-registry/ "Local Registry"
+[MirrorDockerRegistries]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt "MirrorDockerRegistries"
+[MirrorDockerRegistry]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt "MirrorDockerRegistry"
+[NamedDomainObjectContainer]: https://docs.gradle.org/current/javadoc/org/gradle/api/NamedDomainObjectContainer.html "NamedDomainObjectContainer"
+[NamedDomainObjectProvider]: https://docs.gradle.org/current/javadoc/org/gradle/api/NamedDomainObjectProvider.html "NamedDomainObjectProvider"
+[ObjectFactory]: https://docs.gradle.org/current/javadoc/org/gradle/api/model/ObjectFactory.html "ObjectFactory"
 [Plugin Extensions]: https://docs.gradle.org/current/userguide/part2_add_extension.html#header "Add an Extension"
 [Pre-compiled Script Plugins]: https://docs.gradle.org/current/userguide/pre_compiled_script_plugin_advanced.html "Pre-compiled Script Plugins"
-[Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
+[README]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/README.md "README"
 [Services and Service Injection]: https://docs.gradle.org/current/userguide/service_injection.html "Services and Service Injection"
+[Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
 [Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
 [StartKindTask]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt "StartKindTask"
 [The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
