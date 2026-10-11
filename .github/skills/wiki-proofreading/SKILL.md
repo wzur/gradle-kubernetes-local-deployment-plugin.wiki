@@ -18,9 +18,10 @@ Proofread wiki-page changes for this documentation-only repository. Follow the p
    - Consistent terminology and capitalization within the wiki.
    - Markdown structure, links, headings, lists, code spans, fenced blocks, and the `References` section format.
    - The `References` section should appear at the end of the page and use reference-style links in the form `* [Name] - description`, with matching definitions like `[Name]: https://example.com "Optional title"`. Prefer `[Name]` over `[Name][reference]`.
+   - Any `References` item or reference-style label definition that is no longer used by the page's prose should be reported as stale. A reference is considered used only when its label appears in a valid reference-style link in the prose, such as `[Text][Reference Name]` or `[Reference Name]` in context. Do not count the reference list itself or the definition block as usage.
    - Accidental changes to technical meaning, intent, or examples.
 4. Treat technical details as claims to preserve, not invitations to redesign. Do not invent facts, code, build steps, tooling, or project structure. Flag ambiguity or apparent technical inconsistency rather than guessing at a correction.
-5. Report only actionable issues introduced by the changes. For each, identify the page and line, explain the problem briefly, and offer a suggested correction. If the changes read well, say so concisely.
+5. Report only actionable issues introduced by the changes. For each, identify the page and line, explain the problem briefly, and offer a suggested correction. If an item in the `References` section or a Markdown reference-style link is no longer used in the prose, call it out explicitly and recommend removing the stale entry or definition. If the changes read well, say so concisely.
 6. Do not modify files during a proofreading review unless the user explicitly asks for edits. When asked to edit, make only the necessary wording or formatting changes and preserve the author's intent.
 
 ## Scope

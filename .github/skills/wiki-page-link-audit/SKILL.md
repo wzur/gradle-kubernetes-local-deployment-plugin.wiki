@@ -36,11 +36,23 @@ Verify that each external link in the specified wiki page points to a valid page
 - If a link is broken, stale, or mismatched, document the issue clearly and briefly.
 - Apply the same audit to any page in the wiki, not just Home.md.
 
+## Required tooling
+
+This skill must use the repository helper script at `.github/scripts/audit_wiki_links.py` for the actual link validation step.
+
+Run it as:
+
+```bash
+python3 .github/scripts/audit_wiki_links.py <page>
+```
+
+Use that script as the authoritative validation path for all audits in this skill.
+
 ## Workflow
 
 1. Read the page specified by the `page` argument.
-2. Collect all external URLs on that page.
-3. Request each URL and note status, final redirect target, and page title if available.
+2. Use `.github/scripts/audit_wiki_links.py` to extract and validate the external URLs on that page.
+3. Review the script output for status, final redirect target, and page title if available.
 4. Compare the link label/reference description with the destination title/topic.
 5. Report any invalid, redirecting-to-incorrect, or misleading links.
 6. Do not propose or apply fixes unless the user asks for them.
