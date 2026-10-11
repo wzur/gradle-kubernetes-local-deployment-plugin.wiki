@@ -14,10 +14,12 @@ Proofread wiki-page changes for this documentation-only repository. Follow the p
 2. Read each relevant diff with enough surrounding content to understand the passage. Check the full page when needed for terminology, tone, and consistency.
 3. Review for:
    - Grammar, spelling, punctuation, and usage.
+   - Prefer British English spelling in prose, while preserving spelling in direct quotations, code, proper names, and official titles.
    - Clear, concise wording for technical readers.
    - Consistent terminology and capitalization within the wiki.
    - Heading style should follow sentence case: capitalize only the first word, proper nouns, and standard acronyms; avoid all-caps headings unless the text is an actual acronym or a required UI label.
    - Markdown structure, links, headings, lists, code spans, fenced blocks, and the `References` section format.
+   - Trailing whitespace at the ends of prose lines and two or more consecutive empty lines in prose; report their locations. Do not flag whitespace inside code blocks.
    - The `References` section should appear at the end of the page and use reference-style links in the form `* [Name] - description`, with matching definitions like `[Name]: https://example.com "Optional title"`. Prefer `[Name]` over `[Name][reference]`.
    - Any `References` item or reference-style label definition that is no longer used by the page's prose should be reported as stale. A reference is considered used only when its label appears in a valid reference-style link in the prose, such as `[Text][Reference Name]` or `[Reference Name]` in context. Do not count the reference list itself or the definition block as usage.
    - Accidental changes to technical meaning, intent, or examples.

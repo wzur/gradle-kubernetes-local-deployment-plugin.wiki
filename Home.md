@@ -72,7 +72,7 @@ kotlin {
 }
 ```
 
-to a convention plugin for the Gradle Kotlin plugin, and use that plugin consistently throughout subprojects instead of using `subprojects` or `allprojects` DSL.
+to a convention plugin for the Gradle Kotlin plugin, and use that plugin consistently throughout subprojects instead of using the `subprojects` or `allprojects` blocks.
 
 In the context of the [Kind] Gradle plugin, I've created [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts], which acts as defaults (or at least I would call it that way, instead of convention) and is then applied in the plugin subproject. The identifier of that convention plugin is its basename, like this:
 
@@ -98,7 +98,6 @@ The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts
 
 > [!NOTE]
 > The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
-
 
 One sticky point was that I wanted Spotless to be applied to the `build-logic` itself. I learned the hard way that you cannot apply the pre-compiled plugin (another name for a convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
 
@@ -181,7 +180,7 @@ Nothing groundbreaking, in fact `cacheRegistry` was modelled after `repositories
 
 ### Anatomy of a binary plugin
 
-The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off to take a break here and read some of these pages, at the very least the last one.
+The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off taking a break here and read some of these pages, at the very least the last one.
 
 So, with the knowledge from these docs, the main entry in the project's binary plugin is [KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L22-L204) class:
 
@@ -249,7 +248,6 @@ Firstly they are annotated with `@get:Input`, `@get:OutputFile` or similar annot
 
 Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say a Kind cluster has already been started with `gradle startKind`. Gradle keeps track of that and, regardless of the [StartKindTask] implementation, it won't start the task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and run the code in the [StartKindTask] class with a new list of ports to configure.
 
-
 Secondly, the types are like `Property<String>` or `RegularFileProperty` and so on. This is how lazy configuration is implemented. Quoting the Gradle documentation:
 
 > Gradle has the concept of lazy configuration, which allows task inputs and outputs to be referenced before they’re actually set. This is done via a `Property` class type.
@@ -260,7 +258,7 @@ Another quotation:
 
 > One advantage of this mechanism is that you can link the output file of one task to the input file of another, all before the filename has even been decided. The `Property` class also knows about which task it’s linked to, so using inputs and outputs in this way enables Gradle to automatically add the required task dependency.
 
-An example of that is in [configuring the location of the Kind configuration file](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L78) from the output of the `prepareKindConfig` task. It also means setting an [explicit dependency](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L73) between `startKind` and `prepareKindConfig` is not needed, actually. 
+An example of that is in [configuring the location of the Kind configuration file](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L78) from the output of the `prepareKindConfig` task. It also means setting an [explicit dependency](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L73) between `startKind` and `prepareKindConfig` is not needed, actually.
 
 For more information about annotations, lazy initialisation, and other interesting stuff, see the [Implementing Custom Tasks] page. It is long, but packed with information.
 
@@ -292,9 +290,9 @@ kind {
 
 It looks easy enough. Any other simple properties look the same. But I wanted more.
 
-During plugin testing, I quickly realized it would be useful to cache all Docker images downloaded by Kind clusters on my laptop. Initially, I would start a cluster, which would download a Postgres image for a test deployment. After a while I would destroy the cluster and start a new one. Downloading that image took about 30 seconds (I measured!). I knew about [Local Registry] and decided to implement that approach in the plugin. I don't want to duplicate information from that page, so please read it if you are curious about how it works.
+During plugin testing, I quickly realised it would be useful to cache all Docker images downloaded by Kind clusters on my laptop. Initially, I would start a cluster, which would download a Postgres image for a test deployment. After a while I would destroy the cluster and start a new one. Downloading that image took about 30 seconds (I measured!). I knew about [Local Registry] and decided to implement that approach in the plugin. I don't want to duplicate information from that page, so please read it if you are curious about how it works.
 
-Reading the [Gradle collection] page showed me that I needed a collection like this to define a list of Docker registries for caching downloaded images. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL? It turns out Gradle has that covered already. It provides the [ObjectFactory] and [NamedDomainObjectContainer] types (both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
+Armed with the knowledge from the [Gradle collection] page I decided I needed a Gradle collection to define a list of Docker registries for caching downloaded images. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL? It turns out Gradle has that covered already. It provides the [ObjectFactory] and [NamedDomainObjectContainer] types (both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
 
 ```kotlin
 abstract class KindExtension @Inject constructor(objects: ObjectFactory)
@@ -382,7 +380,7 @@ For example: [isNotEmpty](https://github.com/wzur/gradle-kubernetes-local-deploy
 
 This is not ideal, to say the least. [NamedDomainObjectContainer] may provide methods that plugin users expect to find in my implementation but that I have not implemented.
 
-The result? You can configure the mirroring Docker registries like this:
+Regardless of all these problems, I got the desired result. You can configure the caching Docker registries like this:
 
 
 ```kotlin
@@ -393,6 +391,11 @@ kind {
     }
 }
 ```
+
+> [!NOTE]
+> The naming is a little bit misleading here, mirror vs caching, but it does the job. I will fix that later.
+>
+> Maybe.
 
 ## References
 
