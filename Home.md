@@ -196,7 +196,7 @@ class KindPlugin : Plugin<Project> {
 
 A reader with an eagle eye will notice this file has been created by the Gradle `init` task.
 
-Inside the `apply` method, I've defined some tasks, as per initial requirements, for example, here is the one for starting Kind (<https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L68-L88>):
+Inside the `apply` method, I've defined some tasks, as per initial requirements, for example, here is the [one for starting Kind](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L68-L88):
 
 ```kotlin
         val startKind: TaskProvider<StartKindTask> =
