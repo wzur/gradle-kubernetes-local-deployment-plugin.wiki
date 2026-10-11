@@ -10,7 +10,7 @@ So, if you want to follow in my footsteps, here it is. From one beginner to anot
 
 It will come as no surprise that I started with the [Gradle User Manual]. The main reason was that there was much more for me to learn than just how to write a Gradle plugin. In other words, I had never read it properly before taking on this project, so if you haven't done so, just do it at your own pace.
 
-From the Gradle plugin author point of view, the most interesting material is in the [Creating Plugin] section:
+From a Gradle plugin author's point of view, the most interesting material is in the [Creating Plugin] section:
 
 - The [Pre-compiled Script Plugins] page explains those _magic_ convention plugins I saw in `buildSrc` or `build-logic` folders in a Gradle project at work,
 - [Binary Plugin] and all pages after that in the [Creating Plugin] section show how to write one.
@@ -85,7 +85,7 @@ plugins {
 
 see <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/build.gradle.kts#L12>.
 
-That way the common parts are easier to manage, and there is no need to copy&paste if there was another plugin subproject in the same repository.
+That way, the common parts are easier to manage, and you would not need to copy and paste configuration if another plugin subproject were added to the same repository.
 
 > [!NOTE]
 > As I stated elsewhere, there is just one plugin project for now, so that setup is overkill for this repository. However, you can apply the same concept to the configuration of a Java plugin for an application, and that is why `gradle init` for a Kotlin or Java application makes good use of it. For more information, see [Pre-compiled Script Plugins].
@@ -132,7 +132,7 @@ dependencies {
 }
 ```
 
-This allows to use the Spotless plugin in the convention [buildlogic.spotless-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts#L8) plugin:
+This makes it possible to use the Spotless plugin in the [buildlogic.spotless-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts#L8) convention plugin:
 
 ```kotlin
 plugins {
@@ -189,7 +189,7 @@ So, with the knowledge from these docs, the main entry in the project's binary p
 /** A Gradle plugin to create a local Kubernetes cluster using Kind. */
 class KindPlugin : Plugin<Project> {
     override fun apply(project: Project) {
-        // method content removed for brewity
+        // method content removed for brevity
     }
 }
 ```
@@ -247,14 +247,14 @@ Another interesting point to mention is how [object properties](https://github.c
 
 Firstly they are annotated with `@get:Input`, `@get:OutputFile` or similar annotations (I just discovered writing this paragraph `get:` means annotate only the Java getter). This helps Gradle to decide which properties it should consider when it checks if a task is up to date.
 
-Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say, a Kind cluster has been started with `gradle startKind` already. Gradle keeps track of that, and regardless of [StartKindTask] implementation, it won't start that task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and it would run the code in the [StartKindTask] class with a new list of ports to configure. 
+Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say a Kind cluster has already been started with `gradle startKind`. Gradle keeps track of that and, regardless of the [StartKindTask] implementation, it won't start the task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and run the code in the [StartKindTask] class with a new list of ports to configure.
 
 
 Secondly, the types are like `Property<String>` or `RegularFileProperty` and so on. This is how lazy configuration is implemented. Quoting the Gradle documentation:
 
 > Gradle has the concept of lazy configuration, which allows task inputs and outputs to be referenced before they’re actually set. This is done via a `Property` class type.
 
-An example of that you could see in [processing of defined ports to configure for the Kind cluster](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L276), which iterates through the list of ports.
+You can see an example of this in [processing of defined ports to configure for the Kind cluster](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L276), which iterates through the list of ports.
 
 Another quotation:
 
@@ -268,7 +268,7 @@ For more information about annotations, lazy initialisation, and other interesti
 
 So far I have covered infrastructure of the [Kind] Gradle project (convention plugins), the plugin itself, and now it is time for its DSL. For whatever reason Gradle calls it [Plugin Extensions]. That plugin's DSL is what allows you, as a plugin user, to configure its behaviour, set different values from its defaults (erm - well, conventions).
 
-The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28) class. Gradle makes it straightforward to create Kotlin class for an extension. You don't have to implement much, an abstract class with abstract properties is enough, Gradle will provide their implementation on-demand. Take a loot at the [KindExtension] class:
+The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28). Gradle makes it straightforward to create a Kotlin class for an extension. You don't have to implement much: an abstract class with abstract properties is enough, and Gradle provides their implementations on demand. Take a look at the [KindExtension] class:
 
 ```kotlin
 abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
@@ -281,7 +281,7 @@ abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
 }
 ```
 
-There is really no implementation details, as everything needed is provided by Gradle based on the properties. You can see it uses `Property` class, for lazy initialisation, just like tasks do. The names of properties become part for `kind` DSL, and that's why it is possible to configure it like that:
+There are really no implementation details, as Gradle provides everything needed based on the properties. You can see that it uses the `Property` class for lazy initialisation, just like tasks do. The property names become part of the `kind` DSL, which is why you can configure it like this:
 
 ```kotlin
 kind {
@@ -292,9 +292,9 @@ kind {
 
 It looks easy enough. Any other simple properties look the same. But I wanted more.
 
-During plugin tests I noticed fairly quickly it would be good if Docker images downloaded by Kubernetes clusters started by Kind were cached on my laptop. Initially I would start a cluster, which would download Postgres image for a test deployment, destroy the cluster, start again. Downloading of that Postgres image took about 30 seconds (I measured!). I knew about [Local Registry] and I decided I would implement that approach in the plugin. I don't want to duplicate information from that page, so please read it, if you are curious how that works.
+During plugin testing, I quickly realized it would be useful to cache Docker images downloaded by Kind clusters on my laptop. Initially, I would start a cluster, which would download a Postgres image for a test deployment. After a while I would destroy the cluster and start it again. Downloading that image took about 30 seconds (I measured!). I knew about [Local Registry] and decided to implement that approach in the plugin. I don't want to duplicate information from that page, so please read it if you are curious about how it works.
 
-When I read the [Gradle collection] page I saw I needed one to define for caching Docker registries. The [MirrorDockerRegistry] class implements DSL for Gradle, but how to wire that into `kind` DSL? It turns out Gradle has that covered already. It comes with the [ObjectFactory] and [NamedDomainObjectContainer] classes (well - they both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
+Reading the [Gradle collection] page showed me that I needed a collection to define the Docker registries to mirror or cache, downloaded images. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL? It turns out Gradle has that covered already. It provides the [ObjectFactory] and [NamedDomainObjectContainer] types (both are interfaces, actually). An instance of the [ObjectFactory] has to be injected into your extension as a [constructor parameter](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21):
 
 ```kotlin
 abstract class KindExtension @Inject constructor(objects: ObjectFactory)
@@ -399,7 +399,6 @@ kind {
 * [Advanced Tutorial] - Gradle's tutorial focused on building a binary plugin.
 * [Best Practices] - Gradle recommendations and guidance for structuring builds effectively.
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
-* [build.gradle.kts] - build file for the `build-logic` composite build used to host the shared Gradle conventions.
 * [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts] - shared convention plugin that defines the common Kotlin and Gradle configuration for the plugin project.
 * [buildlogic.spotless-conventions.gradle.kts] - convention plugin that applies Spotless formatting to Gradle subprojects.
 * [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
@@ -426,7 +425,6 @@ kind {
 * [KindPlugin] - Main class that implements the Gradle plugin entry point.
 * [Kotlin Extensions] - Kotlin documentation explaining how extension functions and properties add functionality to existing types.
 * [Local Registry] - Kind guide for configuring a local container image registry.
-* [MirrorDockerRegistries] - Plugin class providing the container and DSL for configuring mirrored Docker registries.
 * [MirrorDockerRegistry] - Plugin class implementing the DSL for a mirrored Docker registry.
 * [NamedDomainObjectContainer] - Gradle API interface for managing named domain objects.
 * [NamedDomainObjectProvider] - Gradle API provider for a named domain object.
@@ -446,7 +444,6 @@ kind {
 [Advanced Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Advanced Tutorial"
 [Best Practices]: https://docs.gradle.org/current/userguide/best_practices_index.html "Best Practices"
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
-[build.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/build.gradle.kts "build.gradle.kts"
 [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts "buildlogic.kotlin-gradle-plugin-conventions.gradle.kts"
 [buildlogic.spotless-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts "buildlogic.spotless-conventions.gradle.kts"
 [Casey Muratori]: https://www.youtube.com/watch?v=8xBJPa_480Q "An interview with Casey Muratori"
@@ -473,7 +470,6 @@ kind {
 [KindPlugin]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt "KindPlugin"
 [Kotlin Extensions]: https://kotlinlang.org/docs/extensions.html "Extensions"
 [Local Registry]: https://kind.sigs.k8s.io/docs/user/local-registry/ "Local Registry"
-[MirrorDockerRegistries]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt "MirrorDockerRegistries"
 [MirrorDockerRegistry]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt "MirrorDockerRegistry"
 [NamedDomainObjectContainer]: https://docs.gradle.org/current/javadoc/org/gradle/api/NamedDomainObjectContainer.html "NamedDomainObjectContainer"
 [NamedDomainObjectProvider]: https://docs.gradle.org/current/javadoc/org/gradle/api/NamedDomainObjectProvider.html "NamedDomainObjectProvider"
