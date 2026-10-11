@@ -12,7 +12,7 @@ It will come as no surprise that I started with the [Gradle User Manual]. The ma
 
 From the Gradle plugin author point of view, the most interesting material is in the [Creating Plugin] section:
 
-- [Pre-compiled Script Plugins] page explains those _magic_ convention plugins I saw in `buildSrc` or `build-logic` folders in a Gradle project at work,
+- The [Pre-compiled Script Plugins] page explains those _magic_ convention plugins I saw in `buildSrc` or `build-logic` folders in a Gradle project at work,
 - [Binary Plugin] and all pages after that in the [Creating Plugin] section show how to write one.
 
 The [Intermediate Tutorial] also has a very interesting [Writing Plugins] page, which is a much shorter version of the above, and it ends with a link to the [Creating Plugin] page.
@@ -21,8 +21,8 @@ The [Advanced Tutorial] is all about writing a binary plugin.
 
 Another topic I wanted to learn about was how sharing the build logic works, and there are two main entries:
 
-- [Sharing Build Logic] page explains what `buildSrc` is and how it is special for Gradle
-- [Composite Builds] page talks about composite builds, and how it can be used to share build logic the same way as `buildSrc` does.
+- The [Sharing Build Logic] page explains what `buildSrc` is and how it is special for Gradle.
+- The [Composite Builds] page talks about composite builds, and how they can be used to share build logic the same way as `buildSrc` does.
 
 > [!TIP]
 > Composite builds since Gradle 9 are the [recommended way][Composite Builds Recommendation] to structure and share custom build logic across projects. That guidance was a really good catch, deeply buried in the [Best Practices] index.
@@ -62,9 +62,19 @@ See [Gradle recommendation][Composite Builds Recommendation] for more details.
 
 ## Convention plugins
 
-These plugins are the main source of consistency in a Gradle project. They are basically your build.gradle(.kts), and they make it straightforward to apply them throughout subprojects instead of using `subprojects` or `allprojects` DSL.
+These plugins contain the common configuration and logic for Gradle and its plugins. They are basically your `build.gradle(.kts)` files, with more fancy names, because you would use these names as the identifier of the convention plugin.
 
-In the context of [Kind] Gradle plugin, I've created [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts), which acts as a template (or at least I would call it that way, instead of convention) and is then applied in the plugin subproject. The identifier of that convention plugin is its basename, like this:
+You want to use Java 21 with Kotlin? Bang, add:
+
+```kotlin
+kotlin {
+    jvmToolchain(21)
+}
+```
+
+to a convention plugin for the Gradle Kotlin plugin, and use that plugin consistently throughout subprojects instead of using `subprojects` or `allprojects` DSL.
+
+In the context of the [Kind] Gradle plugin, I've created [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts], which acts as defaults (or at least I would call it that way, instead of convention) and is then applied in the plugin subproject. The identifier of that convention plugin is its basename, like this:
 
 ```kotlin
 plugins {
@@ -78,16 +88,19 @@ see <https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd
 That way the common parts are easier to manage, and there is no need to copy&paste if there was another plugin subproject in the same repository.
 
 > [!NOTE]
-> As I stated elsewhere, there is just one plugin project for now, so that setup is an overkill for this repository. However, you can apply the same concept to the configuration of a Java plugin for an application, and that is why `gradle init` for a Kotlin or Java application makes good use of it. For more information, see [Pre-compiled Script Plugins].
+> As I stated elsewhere, there is just one plugin project for now, so that setup is overkill for this repository. However, you can apply the same concept to the configuration of a Java plugin for an application, and that is why `gradle init` for a Kotlin or Java application makes good use of it. For more information, see [Pre-compiled Script Plugins].
 
-Another use-case I wanted to try was a shared configuration of an external Gradle plugin. I chose [Spotless Gradle Plugin]. There was nothing particularly special about it, I just liked the idea of formatting the code, so it actually does something meaningful.
+## Use of external plugins in your project
 
-The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts). I wanted this plugin to be applied automatically by all my plugin subprojects, so I've added it to the [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts#L7-L9). I don't want to cover its configuration here, because it is outside the scope of this document. Please take a look at the [Spotless Gradle Plugin] page and read its documentation.
+Another use-case I wanted to try was a shared configuration of an external Gradle plugin. I chose [Spotless Gradle Plugin]. There was nothing particularly special about it. I just liked the idea of formatting the code, so it actually does something meaningful.
+
+The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts]. I wanted this plugin to be applied automatically by all my plugin subprojects, so I've added it to the [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts#L15). I don't want to cover configuration for Spotless here, because it is outside the scope of this document. Please take a look at the [Spotless Gradle Plugin] page and read its documentation.
 
 > [!NOTE]
 > The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
 
-One sticky point I had with Spotless was I wanted it to be applied to the `build-logic` itself. I learned the hard way, you cannot apply the pre-compiled plugin (another name for a convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
+
+One sticky point was that I wanted Spotless to be applied to the `build-logic` itself. I learned the hard way that you cannot apply the pre-compiled plugin (another name for a convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
 
 Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [Version Catalogs]. Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
 
@@ -129,26 +142,164 @@ plugins {
 
 This is automatically documented when a plugin is published in the [Gradle Plugin Portal], and you can take a look at the Spotless plugin page at <https://plugins.gradle.org/plugin/com.diffplug.spotless> to see an example of it. Scroll to the bottom of that page to the `See also` section, and expand `Adding the plugin to build logic for usage in precompiled script plugins`.
 
+For that matter, here is a copy of the same instructions of version `0.1.1` of the plugin from this repository (see <https://plugins.gradle.org/plugin/io.github.wzur.gradle.kind>):
+
+> Add this plugin as a dependency to `<convention-plugins-build>/build.gradle(.kts)`:
+> ```kotlin
+> dependencies {
+>   implementation("io.github.wzur.gradle.kind:io.github.wzur.gradle.kind.gradle.plugin:0.1.1")
+> }
+> ```
+>
+> It can then be applied in the precompiled script plugin:
+> ```kotlin
+> plugins {
+>   id("io.github.wzur.gradle.kind")
+> }
+> ```
+
 I used more external plugins, but Spotless was first, so it has been described in more detail.
+
+## Development of a binary plugin
+
+Everything described to this point was created to support the actual plugin development. It served its own purpose, but I wanted to learn how to write a binary plugin in Kotlin.
+
+I wanted my plugin to have some tasks, like one to start [Kind], another one to stop it, maybe one to create a Kind configuration file, and so on. Apart from that, I wanted to configure that new plugin with a custom DSL, which would look something like this:
+
+```kotlin
+kind {
+    name = "my-local-kubernetes-cluster"
+    nodePorts = [X, Y, Z]
+    dockerHub()
+    cacheRegistry("internal") {
+        // configuration for a cache of a Docker registry
+    }
+}
+```
+
+Nothing groundbreaking, in fact `cacheRegistry` was modelled after `repositories` DSL, `dockerHub` took after `mavenCentral`, and `nodePorts` was implemented before I learned about [cloud-provider-kind].
+
+### Anatomy of a binary plugin
+
+The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off to take a break here and read some of these pages, at the very least the last one.
+
+So, with the knowledge from these docs, the main entry in the project's binary plugin is [KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L22-L204) class:
+
+```kotlin
+/** A Gradle plugin to create a local Kubernetes cluster using Kind. */
+class KindPlugin : Plugin<Project> {
+    override fun apply(project: Project) {
+        // method content removed for brewity
+    }
+}
+```
+
+A reader with an eagle eye will notice this file has been created by the Gradle `init` task.
+
+Inside the `apply` method, I've defined some tasks, as per initial requirements, for example, here is the one for starting Kind (<https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L68-L88>):
+
+```kotlin
+        val startKind: TaskProvider<StartKindTask> =
+          project.tasks.register("startKind", StartKindTask::class.java) {
+              group = KIND_GRADLE_TASK_GROUP
+              description = "Starts a Kind cluster, create one if it doesn't exist"
+
+              dependsOn(prepareKindConfig)
+              // Bind extension values to task properties
+              kindBinary.convention(extension.kindBinary)
+              clusterName.convention(extension.clusterName)
+              kubernetesVersion.convention(extension.kubernetesVersion)
+              kindConfigFile.convention(prepareKindConfig.flatMap { it.kindConfigFile })
+              kubeConfigFile.convention(extension.kubeConfigFile)
+              dockerRegistries.convention(extension.mirrorDockerRegistries)
+              dockerRegistriesInput.convention(extension.mirrorDockerRegistries.map { it.toMap() })
+              nodePorts.convention(extension.nodePorts.map { it })
+              if (extension.cloudProviderKind.isRequested()) {
+                  cloudProviderKindBinary.convention(extension.cloudProviderKind.binary)
+                  cloudProviderKindPidFile.convention(cloudProviderKindPidFileLocation)
+              }
+              outputs.upToDateWhen { false }
+          }
+```
+
+It is relatively short, because [another class][StartKindTask] does the actual work. Here it simply configures that [StartKindTask] class, passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
+
+I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to initialise variables in a (very) lazy way. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
+
+Other tasks work in a similar way, and I'm going to leave you to explore them on your own.
+
+### Task classes
+
+As mentioned earlier, most of the tasks defined in the [KindPlugin] are implemented in dedicated classes. [StartKindTask] implements the `startKind` task, for example. Let's take a closer look at that class.
+
+The main issue I had with that particular task implementation was that it needed to execute multiple system commands. My goal was to make it [repeated or retried as often as necessary without causing unintended effects][Idempotence], so it needs to check if:
+
+- the cluster has been started already, because Kind will fail if asked to start a cluster with the same name again.
+- mirror Docker registries have been started already, for the same reason.
+
+And so on. In other words, it cannot just extend the [Exec] class in the `org.gradle.api.tasks` package.
+
+So instead it extends the [DefaultTask] class. For more on implementing custom tasks, see Gradle's [Implementing Custom Tasks] guide. It also asks Gradle to provide an instance of [ExecOperations]. That allowed me to create the [runCommand](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L330) method, which, as far as I understand, works the same way as an object of the [Exec] class would have done. Gradle's [Services and Service Injection] guide explains how this service is injected and used.
+
+There is another implementation for starting system commands in the [RunCommand](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/KindUtils.kt#L26) class, but that's another story, which does not really belong here. Needless to say, having two implementations is not ideal...
+
+Another interesting point to mention is how [object properties](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L33-L51) have been defined.
+
+Firstly they are annotated with `@get:Input`, `@get:OutputFile` or similar annotations (I just discovered writing this paragraph `get:` means annotate only the Java getter). This helps Gradle to decide which properties it should consider when it checks if a task is up to date.
+
+Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say, a Kind cluster has been started with `gradle startKind` already. Gradle keeps track of that, and regardless of [StartKindTask] implementation, it won't start that task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and it would run the code in the [StartKindTask] class with a new list of ports to configure. 
+
+
+Secondly, the types are like `Property<String>` or `RegularFileProperty` and so on. This is how lazy configuration is implemented. Quoting the Gradle documentation:
+
+> Gradle has the concept of lazy configuration, which allows task inputs and outputs to be referenced before they’re actually set. This is done via a `Property` class type.
+
+An example of that you could see in [processing of defined ports to configure for the Kind cluster](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L276), which iterates through the list of ports.
+
+Another quotation:
+
+> One advantage of this mechanism is that you can link the output file of one task to the input file of another, all before the filename has even been decided. The `Property` class also knows about which task it’s linked to, so using inputs and outputs in this way enables Gradle to automatically add the required task dependency.
+
+An example of that is in [configuring the location of the Kind configuration file](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L78) from the output of the `prepareKindConfig` task. It also means setting an [explicit dependency](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L73) between `startKind` and `prepareKindConfig` is not needed, actually. 
+
+For more information about annotations, lazy initialisation, and other interesting stuff, see the [Implementing Custom Tasks] page. It is long, but packed with information.
+
+### Plugin extensions
+
+TBA: [https://docs.gradle.org/current/userguide/part2_add_extension.html#header][Plugin Extensions]
 
 ## References
 
 * [Advanced Tutorial] - Gradle's tutorial focused on building a binary plugin.
 * [Best Practices] - Gradle recommendations and guidance for structuring builds effectively.
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
+* [build.gradle.kts] - build file for the `build-logic` composite build used to host the shared Gradle conventions.
+* [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts] - shared convention plugin that defines the common Kotlin and Gradle configuration for the plugin project.
+* [buildlogic.spotless-conventions.gradle.kts] - convention plugin that applies Spotless formatting to Gradle subprojects.
 * [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
+* [cloud-provider-kind] - A Kubernetes cloud-provider implementation for Kind that enables a local cloud-controller-manager environment for testing provider behavior.
 * [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
 * [Composite Builds Recommendation] - Gradle's recommendation to favor composite builds for structuring and sharing custom build logic.
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
+* [DefaultTask] - Gradle API base class for custom task implementations.
+* [Exec] - Gradle API task type for executing external processes.
+* [ExecOperations] - Gradle service for running external processes from custom tasks.
 * [Gradle Plugin Portal] - Searchable catalog of Gradle plugins published to the Gradle ecosystem.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
+* [Idempotence] - Wikipedia article explaining the concept of idempotence.
+* [Implementing Custom Tasks] - Gradle guide to implementing custom tasks, including tasks that extend `DefaultTask`.
 * [Initializing the Project] - First step in the `Advanced Tutorial` of the Gradle documentation.
 * [Intermediate Tutorial] - Gradle's introductory tutorial for learning the basics of a Gradle project.
+* [Introduction to Plugins] - Gradle documentation explaining the plugin model and how plugins are applied in a build.
 * [Kind] - A tool for running local Kubernetes clusters using Docker containers.
+* [KindPlugin] - Main class that implements the Gradle plugin entry point.
+* [Plugin Extensions] - Gradle documentation explaining how to add an extension to a plugin.
 * [Pre-compiled Script Plugins] - Gradle documentation about script plugins compiled ahead of time.
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
+* [Services and Service Injection] - Gradle guide to available services and injecting them into custom types.
 * [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
+* [StartKindTask] - Task implementation that starts a Kind cluster and wires it to the plugin extension.
 * [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
 * [Version Catalogs] - Gradle documentation for dependency and plugin version catalogs used across a build.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
@@ -156,19 +307,33 @@ I used more external plugins, but Spotless was first, so it has been described i
 [Advanced Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Advanced Tutorial"
 [Best Practices]: https://docs.gradle.org/current/userguide/best_practices_index.html "Best Practices"
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
+[build.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/build.gradle.kts "build.gradle.kts"
+[buildlogic.kotlin-gradle-plugin-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts "buildlogic.kotlin-gradle-plugin-conventions.gradle.kts"
+[buildlogic.spotless-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts "buildlogic.spotless-conventions.gradle.kts"
 [Casey Muratori]: https://www.youtube.com/watch?v=8xBJPa_480Q "An interview with Casey Muratori"
+[cloud-provider-kind]: https://github.com/kubernetes-sigs/cloud-provider-kind "cloud-provider-kind"
 [Colima]: https://colima.run/ "Colima"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
 [Composite Builds Recommendation]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds "Favor composite builds"
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
+[DefaultTask]: https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html "DefaultTask"
+[Exec]: https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/Exec.html "Exec"
+[ExecOperations]: https://docs.gradle.org/current/javadoc/org/gradle/process/ExecOperations.html "ExecOperations"
 [Gradle Plugin Portal]: https://plugins.gradle.org/ "Gradle Plugin Portal"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
+[Idempotence]: https://en.wikipedia.org/wiki/Idempotence "Idempotence"
+[Implementing Custom Tasks]: https://docs.gradle.org/current/userguide/implementing_custom_tasks.html "Implementing Custom Tasks"
 [Initializing the Project]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Initializing the Project"
 [Intermediate Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_project.html "Intermediate Tutorial"
+[Introduction to Plugins]: https://docs.gradle.org/current/userguide/plugins.html "Introduction to Plugins"
 [Kind]: https://kind.sigs.k8s.io/ "Kind"
+[KindPlugin]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt "KindPlugin"
+[Plugin Extensions]: https://docs.gradle.org/current/userguide/part2_add_extension.html#header "Add an Extension"
 [Pre-compiled Script Plugins]: https://docs.gradle.org/current/userguide/pre_compiled_script_plugin_advanced.html "Pre-compiled Script Plugins"
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
+[Services and Service Injection]: https://docs.gradle.org/current/userguide/service_injection.html "Services and Service Injection"
 [Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
+[StartKindTask]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt "StartKindTask"
 [The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
 [Version Catalogs]: https://docs.gradle.org/current/userguide/version_catalogs.html "Version Catalogs"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
