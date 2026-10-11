@@ -52,7 +52,7 @@ pluginManagement {
 
 After that, the Kotlin application skeleton was deleted.
 
-Strictly speaking, the use of shared build logic **is** an overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima].
+Strictly speaking, the use of shared build logic **is** overkill, but I wanted to learn that feature, and I have an ambition to create another plugin, this time for [Colima].
 
 There is not much difference between `buildSrc` and `build-logic`. As Gradle docs say:
 
