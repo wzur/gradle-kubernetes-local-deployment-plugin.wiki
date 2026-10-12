@@ -99,7 +99,7 @@ The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts
 > [!NOTE]
 > The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
 
-One sticky point was that I wanted Spotless to be applied to the `build-logic` itself. I learned the hard way that you cannot apply the pre-compiled plugin (another name for a convention plugin) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
+One sticky point was that I wanted Spotless to be applied to the `build-logic` itself. I learned the hard way that you cannot apply the [pre-compiled plugin][Pre-compiled Script Plugins] (like my convention plugins) to the project it is defined in. So there is some code duplication, but I don't really know how to avoid it.
 
 Another problem I ran into was how to apply a Gradle plugin in a shared build logic project with [Version Catalogs]. Normally I would add an entry in `gradle/libs.versions.toml` in the `[plugins]` section and use it like this:
 
@@ -163,7 +163,7 @@ I used more external plugins, but Spotless was first, so it has been described i
 
 Everything described to this point was created to support the actual plugin development. It served its own purpose, but I wanted to learn how to write a binary plugin in Kotlin.
 
-I wanted my plugin to have some tasks, like one to start [Kind], another one to stop it, maybe one to create a Kind configuration file, and so on. Apart from that, I wanted to configure that new plugin with a custom DSL, which would look something like this:
+I had a general idea about the tasks my plugin should have, like one to start [Kind], another one to stop it, maybe one to create a Kind configuration file, and so on. Apart from that, I wanted to configure that new plugin with a custom DSL, which would resemble something like this:
 
 ```kotlin
 kind {
@@ -223,7 +223,7 @@ Inside the `apply` method, I've defined some tasks, as per initial requirements,
 
 It is relatively short, because [another class][StartKindTask] does the actual work. Here it simply configures that [StartKindTask] class, passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
 
-I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to initialise variables in a (very) lazy way. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
+I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to [initialise variables in a (very) lazy way][Lazy vs Eager Evaluation]. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
 
 Other tasks work similarly, and I'm going to leave you to explore them on your own.
 
@@ -344,7 +344,7 @@ But I wanted ever more!
 
 During plugin testing, I quickly realised it would be useful to cache all Docker images downloaded by Kind clusters on my laptop. Initially, I would start a cluster, which would download a Postgres image for a test deployment. After a while I would destroy the cluster and start a new one. Downloading that image took about 30 seconds, I measured! _Downloading_ the same image from a local cache with checking the Docker Hub if it was still fresh took just 3 seconds. I knew about [Local Registry] and decided to implement that approach in the plugin. I don't want to duplicate information from that page, so please read it if you are curious about how it works.
 
-Armed with the knowledge from the [Gradle collection] page, I decided I needed a Gradle collection to define a list of Docker registries for caching downloaded images, as Gradle calls it, a [named object container]. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL?
+Armed with the knowledge from the [Gradle collection] page, I decided I needed a Gradle collection to define a list of Docker registries for caching downloaded images, and I settled on [named object container]. The [MirrorDockerRegistry] class implements the DSL for Gradle, but how do I wire it into the `kind` DSL?
 
 You have to create a [container-like property](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L47).
 
@@ -437,7 +437,7 @@ There you have the `container` property of [NamedDomainObjectContainer] type, bu
 
 Well.
 
-Because of the [dockerHub](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L55) method. That did complicate a thing of two.
+Because of the [dockerHub](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L55) method. That did complicate a thing or two.
 
 It turns out, if Gradle smells just a whiff of the [NamedDomainObjectContainer] interface, it replaces my class with [NamedDomainObjectContainer] object at runtime. Remember when I wrote earlier _everything needed is provided by Gradle_? Well, it really does do that, and it is very thorough at it. I tried to extend `NamedDomainObjectContainer<MirrorDockerRegistry>`. Nope. I tried to implement the `NamedDomainObjectContainer` interface and use [decorator pattern]. Still nothing. Gradle complained `dockerHub` was not defined in  `NamedDomainObjectContainer`.
 
@@ -544,6 +544,7 @@ kind {
 [KindPlugin]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt "KindPlugin"
 [Kotlin Extensions]: https://kotlinlang.org/docs/extensions.html "Extensions"
 [Kubernetes Services]: https://kubernetes.io/docs/concepts/services-networking/service/ "Kubernetes Services"
+[Lazy vs Eager Evaluation]: https://docs.gradle.org/current/userguide/lazy_eager_evaluation.html "Lazy vs Eager Evaluation"
 [LoadBalancer]: https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer "LoadBalancer"
 [Local Registry]: https://kind.sigs.k8s.io/docs/user/local-registry/ "Local Registry"
 [MirrorDockerRegistry]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt "MirrorDockerRegistry"
