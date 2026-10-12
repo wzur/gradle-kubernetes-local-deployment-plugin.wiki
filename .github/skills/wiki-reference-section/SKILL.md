@@ -23,7 +23,9 @@ Create or update the `References` section for this documentation-only wiki. Foll
     - `* [Name] - description`
     - `[Name]: https://example.com "Optional title"`
     - sort the items alphabetically in the reference list, and keep the link definitions in the same order as they appear in the list.
-11. Prefer clear, concise reference entry names and useful descriptions. Prefer `[Name]` when it preserves the prose; when it would change existing visible link text, preserve that text with `[existing link text][Name]` instead.
+    - A reference is considered present only when it has both a list item in the `References` section and a matching definition. A bare definition alone does not count as being present in the section, and a bare list item without a matching definition is incomplete.
+11. Treat any reference item or definition that is no longer used in the prose as stale and recommend removing it.
+12. Prefer clear, concise reference entry names and useful descriptions. Prefer `[Name]` when it preserves the prose; when it would change existing visible link text, preserve that text with `[existing link text][Name]` instead.
 
 For example, if `[recommended way](URL)` and `[Gradle recommendation](URL)` point to the same target, keep both phrases as written and let both link to one canonical reference entry, such as `[Composite Builds recommendation]`.
 
