@@ -38,7 +38,16 @@ class TitleParser(HTMLParser):
             self.capture = False
 
 
+def strip_code_blocks(markdown: str) -> str:
+    cleaned = re.sub(r"```.*?```", "\n", markdown, flags=re.S)
+    cleaned = re.sub(r"~~~.*?~~~", "\n", cleaned, flags=re.S)
+    cleaned = re.sub(r"(?m)^(?: {4}|\t).*$", "", cleaned)
+    cleaned = re.sub(r"`[^`\n]*`", "", cleaned)
+    return cleaned
+
+
 def extract_urls(markdown: str) -> list[str]:
+    markdown = strip_code_blocks(markdown)
     urls = []
     seen = set()
     for match in URL_RE.finditer(markdown):

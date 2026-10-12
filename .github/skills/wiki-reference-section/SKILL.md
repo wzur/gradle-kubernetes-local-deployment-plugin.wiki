@@ -13,15 +13,17 @@ Create or update the `References` section for this documentation-only wiki. Foll
 1. Identify the target page and locate all existing inline links that are relevant to the content.
 2. Never convert any inline link that points to a GitHub source file with a line number or range, such as `.../blob/...#L12` or `...#L10-L20`; these are source-location references, not canonical reference targets. Continue to manage whole-file GitHub links and external documentation links.
 3. Never convert any raw link inside `<` and `>`.
-4. Preserve the original technical meaning, intent, and source context; do not invent new references or facts.
-5. Preserve the visible text of every existing inline link when converting it to reference style. Do not replace an author's wording with a page title or a more canonical label. If the visible text differs from the reference entry name, use `[existing link text][Reference Name]`; use the shortcut form `[Reference Name]` only when it preserves the existing visible text. Multiple links to the same URL may retain different visible text while sharing one reference definition.
-6. If the page already has a `References` section, do not add a second one; instead, add or update the missing reference entries and convert relevant inline links without changing their visible text.
-7. When adding a reference entry, fetch the target URL content if needed to confirm the title and write a concise, accurate description; use the page's existing wording and context to keep the description faithful.
-8. Convert the relevant links into a clean reference-style block at the end of the page using this pattern:
-   - `* [Name] - description`
-   - `[Name]: https://example.com "Optional title"`
-   - sort the items alphabetically in the reference list, and keep the link definitions in the same order as they appear in the list.
-9. Prefer clear, concise reference entry names and useful descriptions. Prefer `[Name]` when it preserves the prose; when it would change existing visible link text, preserve that text with `[existing link text][Name]` instead.
+4. Never convert inline links that are only local, explanatory, or illustrative in nature. Generic or sentence-bound labels such as `this example`, `here`, `see docs`, `the page`, or similar phrases are not reference candidates.
+5. Only convert links that represent durable external references or repeated named concepts. Skip one-off example links, local illustration links, and other links whose purpose is only to point to a nearby example or supporting paragraph.
+6. Preserve the original technical meaning, intent, and source context; do not invent new references or facts.
+7. Preserve the visible text of every existing inline link when converting it to reference style. Do not replace an author's wording with a page title or a more canonical label. If the visible text differs from the reference entry name, use `[existing link text][Reference Name]`; use the shortcut form `[Reference Name]` only when it preserves the existing visible text. Multiple links to the same URL may retain different visible text while sharing one reference definition.
+8. If the page already has a `References` section, do not add a second one; instead, add or update the missing reference entries and convert relevant inline links without changing their visible text.
+9. When adding a reference entry, fetch the target URL content if needed to confirm the title and write a concise, accurate description; use the page's existing wording and context to keep the description faithful.
+10. Convert the relevant links into a clean reference-style block at the end of the page using this pattern:
+    - `* [Name] - description`
+    - `[Name]: https://example.com "Optional title"`
+    - sort the items alphabetically in the reference list, and keep the link definitions in the same order as they appear in the list.
+11. Prefer clear, concise reference entry names and useful descriptions. Prefer `[Name]` when it preserves the prose; when it would change existing visible link text, preserve that text with `[existing link text][Name]` instead.
 
 For example, if `[recommended way](URL)` and `[Gradle recommendation](URL)` point to the same target, keep both phrases as written and let both link to one canonical reference entry, such as `[Composite Builds recommendation]`.
 

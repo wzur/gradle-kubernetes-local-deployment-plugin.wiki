@@ -21,6 +21,7 @@ Proofread wiki-page changes for this documentation-only repository. Follow the p
    - Markdown structure, links, headings, lists, code spans, fenced blocks, and the `References` section format.
    - Trailing whitespace at the ends of prose lines and two or more consecutive empty lines in prose; report their locations. Do not flag whitespace inside code blocks.
    - The `References` section should appear at the end of the page and use reference-style links in the form `* [Name] - description`, with matching definitions like `[Name]: https://example.com "Optional title"`. Prefer `[Name]` over `[Name][reference]`.
+   - Do not treat generic or sentence-local labels such as `this example`, `here`, `see docs`, `the page`, or similar phrases as reference candidates. These are not durable citations and should remain inline when they only support the surrounding sentence.
    - Any `References` item or reference-style label definition that is no longer used by the page's prose should be reported as stale. A reference is considered used only when its label appears in a valid reference-style link in the prose, such as `[Text][Reference Name]` or `[Reference Name]` in context. Do not count the reference list itself or the definition block as usage.
    - Accidental changes to technical meaning, intent, or examples.
 4. Treat technical details as claims to preserve, not invitations to redesign. Do not invent facts, code, build steps, tooling, or project structure. Flag ambiguity or apparent technical inconsistency rather than guessing at a correction.

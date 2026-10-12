@@ -24,12 +24,13 @@ The skill must audit the page that is named in the `page` argument.
 
 ## Goal
 
-Verify that each external link in the specified wiki page points to a valid page, that the destination matches the link text or reference description, and that the target is still reachable.
+Verify that each external link in the prose of the specified wiki page points to a valid page, that the destination matches the link text or reference description, and that the target is still reachable.
 
 ## Rules
 
 - Do not edit the wiki page.
 - Report only problems.
+- Audit links in normal prose only; ignore URLs inside fenced code blocks, indented code blocks, and inline code spans.
 - Validate the actual URL target, not just the markdown syntax.
 - Check whether the link label or reference description is consistent with the destination page topic/title.
 - Prefer factual evidence from HTTP status, final URL, and page title where possible.
@@ -51,7 +52,7 @@ Use that script as the authoritative validation path for all audits in this skil
 ## Workflow
 
 1. Read the page specified by the `page` argument.
-2. Use `.github/scripts/audit_wiki_links.py` to extract and validate the external URLs on that page.
+2. Use `.github/scripts/audit_wiki_links.py` to extract and validate only the external URLs that appear in prose, ignoring fenced code blocks, indented code blocks, and inline code.
 3. Review the script output for status, final redirect target, and page title if available.
 4. Compare the link label/reference description with the destination title/topic.
 5. Report any invalid, redirecting-to-incorrect, or misleading links.
