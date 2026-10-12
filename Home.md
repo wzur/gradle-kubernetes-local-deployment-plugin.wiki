@@ -2,7 +2,7 @@ This project started as an effort to learn more about Gradle internals.
 
 It is a by-product of a take-home task during a recruitment process, which asked to start a local Kubernetes service, and I liked [Kind] the most. Another motivation was to understand some of the Gradle internals, such as convention plugins and the `buildSrc` or `build-logic` folders I had seen in other Gradle projects.
 
-As a side note, after the first version of the plugin had been created, I watched [Casey Muratori] on [The Pragmatic Engineer]. In that interview, Casey talks about understanding the internals of hardware, how learning to read assembly code can help, and how satisfying that can be. I had exactly that feeling about Gradle.
+As a side note, after the first version of the plugin had been created, I watched [Casey Muratori](https://www.youtube.com/watch?v=8xBJPa_480Q) on [The Pragmatic Engineer](https://www.youtube.com/@pragmaticengineer). In that interview, Casey talks about understanding the internals of hardware, how learning to read assembly code can help, and how satisfying that can be. I had exactly that feeling about Gradle.
 
 So, if you want to follow in my footsteps, here it is. From one beginner to another.
 
@@ -472,7 +472,6 @@ kind {
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
 * [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts] - shared convention plugin that defines the common Kotlin and Gradle configuration for the plugin project.
 * [buildlogic.spotless-conventions.gradle.kts] - convention plugin that applies Spotless formatting to Gradle subprojects.
-* [Casey Muratori] - Interview with software performance expert Casey Muratori on why performant code matters and why it is often ignored.
 * [cloud-provider-kind] - A Kubernetes cloud-provider implementation for Kind that enables a local cloud-controller-manager environment for testing provider behavior.
 * [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
@@ -511,7 +510,6 @@ kind {
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
 * [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
 * [StartKindTask] - Task implementation that starts a Kind cluster and wires it to the plugin extension.
-* [The Pragmatic Engineer] - YouTube channel by Gergely Orosz featuring interviews about software engineering, Big Tech, and startups.
 * [Version Catalogs] - Gradle documentation for dependency and plugin version catalogs used across a build.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
 
@@ -521,7 +519,6 @@ kind {
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
 [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts "buildlogic.kotlin-gradle-plugin-conventions.gradle.kts"
 [buildlogic.spotless-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts "buildlogic.spotless-conventions.gradle.kts"
-[Casey Muratori]: https://www.youtube.com/watch?v=8xBJPa_480Q "An interview with Casey Muratori"
 [cloud-provider-kind]: https://github.com/kubernetes-sigs/cloud-provider-kind "cloud-provider-kind"
 [Colima]: https://colima.run/ "Colima"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
@@ -560,6 +557,5 @@ kind {
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
 [Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
 [StartKindTask]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt "StartKindTask"
-[The Pragmatic Engineer]: https://www.youtube.com/@pragmaticengineer "The Pragmatic Engineer"
 [Version Catalogs]: https://docs.gradle.org/current/userguide/version_catalogs.html "Version Catalogs"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
