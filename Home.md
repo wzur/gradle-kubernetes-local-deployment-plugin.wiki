@@ -495,6 +495,7 @@ kind {
 * [KindExtension] - Plugin extension class that provides the `kind` DSL.
 * [KindPlugin] - Main class that implements the Gradle plugin entry point.
 * [Kotlin Extensions] - Kotlin documentation explaining how extension functions and properties add functionality to existing types.
+* [Lazy vs Eager Evaluation] - Gradle documentation explaining lazy configuration and eager evaluation in build scripts and task properties.
 * [Kubernetes Services] - Kubernetes documentation describing how Services expose workloads inside a cluster.
 * [LoadBalancer] - Kubernetes documentation covering the `LoadBalancer` Service type.
 * [Local Registry] - Kind guide for configuring a local container image registry.
