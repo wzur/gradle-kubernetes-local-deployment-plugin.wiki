@@ -11,7 +11,7 @@ Create or update the `References` section for this documentation-only wiki. Foll
 ## Workflow
 
 1. Identify the target page and locate all existing inline links that are relevant to the content.
-2. Never convert any inline link that points to a GitHub source file with a line number or range, such as `.../blob/...#L12` or `...#L10-L20`; these are source-location references, not canonical reference targets. Continue to manage whole-file GitHub links and external documentation links.
+2. Do not convert GitHub source links that point to an individual line or partial excerpt; keep these source-location links inline. Exception: a link may be converted when its label names a complete, identifiable symbol—such as a class, interface, function, or method—and the linked range covers that symbol's full declaration and body. Do not convert links to a partial excerpt, a usage site, or an individual line just because the label names a symbol. Continue to manage whole-file GitHub links and external documentation links.
 3. Never convert any raw link inside `<` and `>`.
 4. Never convert inline links that are only local, explanatory, or illustrative in nature. Generic or sentence-bound labels such as `this example`, `here`, `see docs`, `the page`, or similar phrases are not reference candidates.
 5. Only convert links that represent durable external references or repeated named concepts. Skip one-off example links, local illustration links, and other links whose purpose is only to point to a nearby example or supporting paragraph.
@@ -34,6 +34,6 @@ For example, if `[recommended way](URL)` and `[Gradle recommendation](URL)` poin
 
 - Keep work within documentation and wording improvements.
 - Use only links that already exist in the page or are clearly implied by the page's current content.
-- Ignore GitHub source links that include line numbers; keep whole-file GitHub links eligible for the references block.
+- Keep GitHub source links to individual lines and partial excerpts inline. Complete-symbol links may be converted only when the label names an identifiable symbol and the linked range covers its full declaration and body.
 - Give particular care to [Home.md](../../../Home.md), the wiki's main entry point.
 - Do not propose code changes, Gradle tasks, CI, tests, or unrelated development advice.

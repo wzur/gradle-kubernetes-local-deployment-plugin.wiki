@@ -302,7 +302,7 @@ So.
 
 I needed configuration for a new tool, and that configuration was more or less the same as for `kind` binary itself. I needed the location of that binary, its version, and something to tell the plugin if `cloud-provider-kind` should be started in the first place.
 
-It works in a very similar way as with the root `kind` block. There is the [CloudProviderKind](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/CloudProviderKind.kt#L9-L30) class, which defines required simple values with Gradle's `Property` class, for lazy initialisation:
+It works in a very similar way as with the root `kind` block. There is the [CloudProviderKind class], which defines required simple values with Gradle's `Property` class, for lazy initialisation:
 
 ```kotlin
 abstract class CloudProviderKind @Inject constructor(objects: ObjectFactory) {
@@ -338,7 +338,7 @@ kind {
 }
 ```
 
-But I wanted ever more!
+But I wanted even more!
 
 #### Collections in extensions
 
@@ -464,6 +464,70 @@ kind {
 >
 > Maybe.
 
+#### Private values in extensions
+
+There is something odd about the [CloudProviderKind class] in the context of Gradle's recommendation to initialise everything lazily. It has the [`requested` attribute](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/CloudProviderKind.kt#L16) which is **not** lazily initialised. And on top of that, it is a private attribute:
+
+```kotlin
+abstract class CloudProviderKind @Inject constructor(objects: ObjectFactory) {
+    // (...)
+    private var requested = false
+    internal fun request() {
+        requested = true
+    }
+    internal fun isRequested(): Boolean = requested
+    // (...)
+}
+```
+Here is an explanation. My requirement was that [cloud-provider-kind] should be used only when `cloudProviderKind` is present in the `kind` DSL block. So it is a plain switch, which is not used directly by the Gradle user. Instead, when `cloudProviderKind` is present, with another clever trick, the [switch is flipped](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L62):
+
+```kotlin
+abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
+    fun cloudProviderKind(action: Action<in CloudProviderKind>) {
+        cloudProviderKind.request()
+        action.execute(cloudProviderKind)
+    }
+}
+```
+
+I can offer little explanation of the `Action` interface at the moment. I understand intuitively what it does, but not exactly how. In any case, rather than immediately passing the the `cloudProviderKind` object to the action, the `cloudProviderKind` method flips the switch first and then executes the action. The tool is [configured](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L83-L86):
+
+```kotlin
+if (extension.cloudProviderKind.isRequested()) {
+  cloudProviderKindBinary.convention(extension.cloudProviderKind.binary)
+  cloudProviderKindPidFile.convention(cloudProviderKindPidFileLocation)
+}
+```
+
+and subsequently [not ignored](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L171-L173).
+
+```kotlin
+if (!cloudProviderKindBinary.isPresent) {
+    return
+}
+```
+
+### On-demand binaries
+
+Both [Kind] and [cloud-provider-kind] can be downloaded on demand by the plugin. That was not part of my learning of Gradle internals, so I delegated the implementation to GitHub Copilot. The reason why I mentioned that comes from how it all was wired into a plugin extension and how it came into being in the first place.
+
+The requirement was to download the binaries only when the respective version is provided. Let's take a [look at the `kind`](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L32-L343) binary:
+
+```kotlin
+class KindPlugin : Plugin<Project> {
+    override fun apply(project: Project) {
+        // (...)
+        extension.kindBinary.convention(
+            extension.version.map { version -> BinaryDownloader().resolveKindBinary(version, KIND_DEFAULT_BINARY) }
+        )
+    }
+}
+```
+
+The `binary` attribute is lazily initialised by the [BinaryDownloader class](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/BinaryDownloader.kt). As I mentioned, that class **was not** implemented by me. I did have an input about how Copilot used that new class, though.
+
+Initially Copilot wired that class in each task, for example, it modified `kindBinary` of [StartKindTask] class, which worked but was not easy to maintain going forward. Of course, there was a reason why `StartKindTask`'s `kindBinary` was initialised from the extension, and for every other task. I wanted to have a central location. Unfortunately, Copilot did not pick that up on its own. Luckily, it was not hard to solve that with an additional prompt.
+
 ## References
 
 * [Adapter pattern] - Wikipedia article describing the adapter design pattern.
@@ -473,6 +537,7 @@ kind {
 * [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts] - shared convention plugin that defines the common Kotlin and Gradle configuration for the plugin project.
 * [buildlogic.spotless-conventions.gradle.kts] - convention plugin that applies Spotless formatting to Gradle subprojects.
 * [cloud-provider-kind] - A Kubernetes cloud-provider implementation for Kind that enables a local cloud-controller-manager environment for testing provider behavior.
+* [CloudProviderKind class] - Gradle extension for configuring `cloud-provider-kind`.
 * [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
 * [Composite Builds Recommendation] - Gradle's recommendation to favor composite builds for structuring and sharing custom build logic.
@@ -520,6 +585,7 @@ kind {
 [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts "buildlogic.kotlin-gradle-plugin-conventions.gradle.kts"
 [buildlogic.spotless-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts "buildlogic.spotless-conventions.gradle.kts"
 [cloud-provider-kind]: https://github.com/kubernetes-sigs/cloud-provider-kind "cloud-provider-kind"
+[CloudProviderKind class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/CloudProviderKind.kt#L9-L30 "CloudProviderKind class"
 [Colima]: https://colima.run/ "Colima"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
 [Composite Builds Recommendation]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds "Favor composite builds"

@@ -16,7 +16,7 @@ Use the page path supplied by the user as the target for all three steps. If no 
 
 Run these workflows sequentially. Do not parallelize them: the link audit must check the page after the References review has completed.
 
-1. **Update references.** Read and follow [wiki-reference-section](../wiki-reference-section/SKILL.md) for the target page. Preserve source-location links and raw angle-bracket URLs as that skill requires. Carry any page edits through to the next step.
+1. **Update references.** Read and follow [wiki-reference-section](../wiki-reference-section/SKILL.md) for the target page. Preserve individual-line and partial-excerpt source links inline; follow that skill's exception for links to complete symbols. Preserve raw angle-bracket URLs. Carry any page edits through to the next step.
 2. **Proofread.** Read and follow [wiki-proofreading](../wiki-proofreading/SKILL.md) for the updated page. Report actionable issues introduced by the changes. Do not edit the page during proofreading unless the user explicitly asks for proofreading edits; preserve any findings for the final summary.
 3. **Audit links.** Read and follow [wiki-page-link-audit](../wiki-page-link-audit/SKILL.md) for the final page state. Use the required repository helper script:
 
