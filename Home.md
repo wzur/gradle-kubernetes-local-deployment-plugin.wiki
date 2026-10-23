@@ -182,7 +182,7 @@ Nothing groundbreaking, in fact `cacheRegistry` was modelled after `repositories
 
 The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off taking a break here and read some of these pages, at the very least the last one.
 
-So, with the knowledge from these docs, the main entry in the project's binary plugin is [KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L22-L204) class:
+So, with the knowledge from these docs, the main entry in the project's binary plugin is [KindPlugin class]:
 
 ```kotlin
 /** A Gradle plugin to create a local Kubernetes cluster using Kind. */
@@ -221,7 +221,7 @@ Inside the `apply` method, I've defined some tasks, as per initial requirements,
           }
 ```
 
-It is relatively short, because [another class][StartKindTask] does the actual work. Here it simply configures that [StartKindTask] class, passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
+It is relatively short, because [another class][StartKindTask class] does the actual work. Here it simply configures that [StartKindTask class], passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
 
 I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to [initialise variables in a (very) lazy way][Lazy vs Eager Evaluation]. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
 
@@ -229,7 +229,7 @@ Other tasks work similarly, and I'm going to leave you to explore them on your o
 
 ### Task classes
 
-As mentioned earlier, most of the tasks defined in the [KindPlugin] are implemented in dedicated classes. [StartKindTask] implements the `startKind` task, for example. Let's take a closer look at that class.
+As mentioned earlier, most of the tasks defined in the [KindPlugin class] are implemented in dedicated classes. [StartKindTask class] implements the `startKind` task, for example. Let's take a closer look at that class.
 
 The main issue I had with that particular task implementation was that it needed to execute multiple system commands. My goal was to make it [repeated or retried as often as necessary without causing unintended effects][Idempotence], so it needs to check if:
 
@@ -240,13 +240,13 @@ And so on. In other words, it cannot just extend the [Exec] class in the `org.gr
 
 So instead it extends the [DefaultTask] class. For more on implementing custom tasks, see Gradle's [Implementing Custom Tasks] guide. It also asks Gradle to provide an instance of [ExecOperations]. That allowed me to create the [runCommand](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L330) method, which, as far as I understand, works the same way as an object of the [Exec] class would have done. Gradle's [Services and Service Injection] guide explains how this service is injected and used.
 
-There is another implementation for starting system commands in the [RunCommand](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/KindUtils.kt#L26) class, but that's another story, which does not really belong here. Needless to say, having two implementations is not ideal...
+There is another implementation for starting system commands in the [CommandRunner class], but that's another story, which does not really belong here. Needless to say, having two implementations is not ideal...
 
 Another interesting point to mention is how [object properties](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L33-L51) have been defined.
 
 Firstly they are annotated with `@get:Input`, `@get:OutputFile` or similar annotations (I just discovered writing this paragraph `get:` means annotate only the Java getter). This helps Gradle to decide which properties it should consider when it checks if a task is up to date.
 
-Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say a Kind cluster has already been started with `gradle startKind`. Gradle keeps track of that and, regardless of the [StartKindTask] implementation, it won't start the task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and run the code in the [StartKindTask] class with a new list of ports to configure.
+Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say a Kind cluster has already been started with `gradle startKind`. Gradle keeps track of that and, regardless of the [StartKindTask class] implementation, it won't start the task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and run the code in the [StartKindTask class] with a new list of ports to configure.
 
 Secondly, the types are like `Property<String>` or `RegularFileProperty` and so on. This is how lazy configuration is implemented. Quoting the Gradle documentation:
 
@@ -266,11 +266,11 @@ For more information about annotations, lazy initialisation, and other interesti
 
 So far I have covered the infrastructure of the [Kind] Gradle project (convention plugins), the plugin itself, and now it is time for its DSL. For whatever reason Gradle calls it [Plugin Extensions]. That plugin's DSL is what allows you, as a plugin user, to configure its behaviour, set different values from its defaults (erm - well, conventions).
 
-The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28).
+The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28) class.
 
 #### Simple values in extensions
 
-Gradle makes it straightforward to create a Kotlin class for an extension. You don't have to implement much: an abstract class with abstract properties is enough, and Gradle provides their implementations on demand. Take a look at the [KindExtension] class:
+Gradle makes it straightforward to create a Kotlin class for an extension. You don't have to implement much: an abstract class with abstract properties is enough, and Gradle provides their implementations on demand. Take a look at the [KindExtension class]:
 
 ```kotlin
 abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
@@ -353,7 +353,7 @@ You have to create a [container-like property](https://github.com/wzur/gradle-ku
     fun mirrorDockerRegistries(action: Action<in MirrorDockerRegistries>) = action.execute(mirrorDockerRegistries)
 ```
 
-As you can see, [KindExtension] uses [MirrorDockerRegistries](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L50-L107), instead of [NamedDomainObjectContainer]. In fact, it would have been [NamedDomainObjectContainer], had I not wanted to add some helper functions inside `mirrorDockerRegistries` DSL.
+As you can see, [KindExtension class] uses [MirrorDockerRegistries](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/MirrorDockerRegistry.kt#L50-L107), instead of [NamedDomainObjectContainer]. In fact, it would have been [NamedDomainObjectContainer], had I not wanted to add some helper functions inside `mirrorDockerRegistries` DSL.
 
 The Gradle documentation includes an example of a [named object container]:
 
@@ -490,7 +490,7 @@ abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
 }
 ```
 
-I can offer little explanation of the `Action` interface at the moment. I understand intuitively what it does, but not exactly how. In any case, rather than immediately passing the the `cloudProviderKind` object to the action, the `cloudProviderKind` method flips the switch first and then executes the action. The tool is [configured](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L83-L86):
+I can offer little explanation of the `Action` interface at the moment. I understand intuitively what it does, but not exactly how - perhaps an indication I should start reading Kotlin documentation now. In any case, rather than immediately passing the the `cloudProviderKind` object to the action, the `cloudProviderKind` method flips the switch first and then executes the action. The tool is [configured](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L83-L86):
 
 ```kotlin
 if (extension.cloudProviderKind.isRequested()) {
@@ -507,11 +507,16 @@ if (!cloudProviderKindBinary.isPresent) {
 }
 ```
 
-### On-demand binaries
+## On-demand binaries
 
-Both [Kind] and [cloud-provider-kind] can be downloaded on demand by the plugin. That was not part of my learning of Gradle internals, so I delegated the implementation to GitHub Copilot. The reason why I mentioned that comes from how it all was wired into a plugin extension and how it came into being in the first place.
+Apart from learning about Gradle's internals, I also wanted to try AI-assisted coding. Since I was already using [VS Code], [GitHub Copilot] was a natural choice.
 
-The requirement was to download the binaries only when the respective version is provided. Let's take a [look at the `kind`](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L32-L343) binary:
+> [!NOTE]
+> GitHub Copilot is free for 200 credits each month. That's plenty for me!
+
+But what should I ask Copilot to do?! It turned out I had a feature in mind that I wanted quickly: the plugin should download a specific version of [Kind] or [cloud-provider-kind] on demand if the corresponding binary was not already present.
+
+Let's take a [look at the `kind`](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L32-L343) binary:
 
 ```kotlin
 class KindPlugin : Plugin<Project> {
@@ -524,9 +529,26 @@ class KindPlugin : Plugin<Project> {
 }
 ```
 
-The `binary` attribute is lazily initialised by the [BinaryDownloader class](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/BinaryDownloader.kt). As I mentioned, that class **was not** implemented by me. I did have an input about how Copilot used that new class, though.
+The `binary` attribute is lazily initialised by the [BinaryDownloader class], and it was created by the AI agent.
 
-Initially Copilot wired that class in each task, for example, it modified `kindBinary` of [StartKindTask] class, which worked but was not easy to maintain going forward. Of course, there was a reason why `StartKindTask`'s `kindBinary` was initialised from the extension, and for every other task. I wanted to have a central location. Unfortunately, Copilot did not pick that up on its own. Luckily, it was not hard to solve that with an additional prompt.
+Initially Copilot wired that class in each task. For example, it modified  the `kindBinary` of [StartKindTask class], which worked but was not easy to maintain going forward. Unfortunately, Copilot did not recognise that `StartKindTask`'s `kindBinary` was initialised from the extension, as was the corresponding property in each other task. Luckily, it was not hard to solve that with an additional prompt.
+
+> [!NOTE]
+> Lesson learned: agents are smart, but they assume a lot, so you gotta give them really good and precise instructions!
+
+I'm not going to explain the [BinaryDownloader class], since I didn't write it. I understand what it does, but I haven’t spent time improving it. Perhaps later.
+
+## Disclaimer (again)
+
+As my ongoing effort to start using AI agents, proofreading, management of the (References)[#references] section, and auditing links has been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this excercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps a lot.
+
+Take a look at following files, if you are interested in Copilot configuration:
+
+- [wiki-page-link-audit](./.github/skills/wiki-page-link-audit/SKILL.md) skill, it checks if links are still valid and still in use
+- [wiki-proofreading](./.github/skills/wiki-proofreading/SKILL.md) skill, which checks spelling, English grama, and so on
+- [wiki-reference-section](./.github/skills/wiki-reference-section/SKILL.md) skill, it manages the `References` section below, because it grew to a really huge size!
+- [wiki-final-check](./.github/skills/wiki-final-check/SKILL.md) skill, to One Skill to rule them all!
+- [copilot-instructions](./.github/copilot-instructions.md), general configuration for Copilot.
 
 ## References
 
@@ -534,11 +556,13 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 * [Advanced Tutorial] - Gradle's tutorial focused on building a binary plugin.
 * [Best Practices] - Gradle recommendations and guidance for structuring builds effectively.
 * [Binary Plugin] - Gradle documentation covering the advanced binary plugin model.
+* [BinaryDownloader class] - Plugin class used to resolve binaries for the Kind tools.
 * [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts] - shared convention plugin that defines the common Kotlin and Gradle configuration for the plugin project.
 * [buildlogic.spotless-conventions.gradle.kts] - convention plugin that applies Spotless formatting to Gradle subprojects.
 * [cloud-provider-kind] - A Kubernetes cloud-provider implementation for Kind that enables a local cloud-controller-manager environment for testing provider behavior.
 * [CloudProviderKind class] - Gradle extension for configuring `cloud-provider-kind`.
 * [Colima] - A lightweight container runtime for macOS and Linux used to run local containers and Kubernetes tooling.
+* [CommandRunner class] - Utility class for running system commands.
 * [Composite Builds] - Gradle documentation on composite builds and sharing build logic across projects.
 * [Composite Builds Recommendation] - Gradle's recommendation to favor composite builds for structuring and sharing custom build logic.
 * [Creating Plugin] - Gradle documentation covering the advanced plugin model and plugin authoring concepts.
@@ -546,6 +570,7 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 * [DefaultTask] - Gradle API base class for custom task implementations.
 * [Exec] - Gradle API task type for executing external processes.
 * [ExecOperations] - Gradle service for running external processes from custom tasks.
+* [GitHub Copilot] - AI coding assistant from GitHub.
 * [Gradle collection] - Gradle documentation about collection types used to manage objects in build scripts and plugins.
 * [Gradle Plugin Portal] - Searchable catalog of Gradle plugins published to the Gradle ecosystem.
 * [Gradle User Manual] - Official Gradle documentation for users and build authors.
@@ -556,11 +581,11 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 * [Introduction to Plugins] - Gradle documentation explaining the plugin model and how plugins are applied in a build.
 * [Iterable] - Java API documentation for the `Iterable` interface.
 * [Kind] - A tool for running local Kubernetes clusters using Docker containers.
-* [KindExtension] - Plugin extension class that provides the `kind` DSL.
-* [KindPlugin] - Main class that implements the Gradle plugin entry point.
+* [KindExtension class] - Plugin extension class that provides the `kind` DSL.
+* [KindPlugin class] - Main class that implements the Gradle plugin entry point.
 * [Kotlin Extensions] - Kotlin documentation explaining how extension functions and properties add functionality to existing types.
-* [Lazy vs Eager Evaluation] - Gradle documentation explaining lazy configuration and eager evaluation in build scripts and task properties.
 * [Kubernetes Services] - Kubernetes documentation describing how Services expose workloads inside a cluster.
+* [Lazy vs Eager Evaluation] - Gradle documentation explaining lazy configuration and eager evaluation in build scripts and task properties.
 * [LoadBalancer] - Kubernetes documentation covering the `LoadBalancer` Service type.
 * [Local Registry] - Kind guide for configuring a local container image registry.
 * [MirrorDockerRegistry] - Plugin class implementing the DSL for a mirrored Docker registry.
@@ -574,19 +599,22 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 * [Services and Service Injection] - Gradle guide to available services and injecting them into custom types.
 * [Sharing Build Logic] - Gradle documentation explaining what `buildSrc` is and why it is special.
 * [Spotless Gradle Plugin] - A Gradle plugin that formats and enforces code style across Java, Kotlin, and other languages.
-* [StartKindTask] - Task implementation that starts a Kind cluster and wires it to the plugin extension.
+* [StartKindTask class] - Task implementation that starts a Kind cluster and wires it to the plugin extension.
 * [Version Catalogs] - Gradle documentation for dependency and plugin version catalogs used across a build.
+* [VS Code] - Code editor from Microsoft.
 * [Writing Plugins] - Gradle documentation for writing and using Gradle plugins.
 
 [Adapter pattern]: https://en.wikipedia.org/wiki/Adapter_pattern "Adapter pattern"
 [Advanced Tutorial]: https://docs.gradle.org/current/userguide/part1_gradle_init_plugin.html "Advanced Tutorial"
 [Best Practices]: https://docs.gradle.org/current/userguide/best_practices_index.html "Best Practices"
 [Binary Plugin]: https://docs.gradle.org/current/userguide/binary_plugin_advanced.html "Binary Plugin"
+[BinaryDownloader class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/BinaryDownloader.kt#L56-L224 "BinaryDownloader class"
 [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts "buildlogic.kotlin-gradle-plugin-conventions.gradle.kts"
 [buildlogic.spotless-conventions.gradle.kts]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.spotless-conventions.gradle.kts "buildlogic.spotless-conventions.gradle.kts"
 [cloud-provider-kind]: https://github.com/kubernetes-sigs/cloud-provider-kind "cloud-provider-kind"
 [CloudProviderKind class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/CloudProviderKind.kt#L9-L30 "CloudProviderKind class"
 [Colima]: https://colima.run/ "Colima"
+[CommandRunner class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/util/KindUtils.kt#L26-L51 "CommandRunner class"
 [Composite Builds]: https://docs.gradle.org/current/userguide/composite_builds.html "Composite Builds"
 [Composite Builds Recommendation]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#favor_composite_builds "Favor composite builds"
 [Creating Plugin]: https://docs.gradle.org/current/userguide/plugin_introduction_advanced.html "Creating Plugin"
@@ -594,6 +622,7 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 [DefaultTask]: https://docs.gradle.org/current/javadoc/org/gradle/api/DefaultTask.html "DefaultTask"
 [Exec]: https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/Exec.html "Exec"
 [ExecOperations]: https://docs.gradle.org/current/javadoc/org/gradle/process/ExecOperations.html "ExecOperations"
+[GitHub Copilot]: https://github.com/features/copilot "GitHub Copilot"
 [Gradle collection]: https://docs.gradle.org/current/userguide/collections.html "Collections"
 [Gradle Plugin Portal]: https://plugins.gradle.org/ "Gradle Plugin Portal"
 [Gradle User Manual]: https://docs.gradle.org/current/userguide/userguide.html "Gradle User Manual"
@@ -604,8 +633,8 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 [Introduction to Plugins]: https://docs.gradle.org/current/userguide/plugins.html "Introduction to Plugins"
 [Iterable]: https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Iterable.html "Iterable"
 [Kind]: https://kind.sigs.k8s.io/ "Kind"
-[KindExtension]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt "KindExtension"
-[KindPlugin]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt "KindPlugin"
+[KindExtension class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/extension/KindExtension.kt#L21-L65 "KindExtension class"
+[KindPlugin class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L22-L204 "KindPlugin class"
 [Kotlin Extensions]: https://kotlinlang.org/docs/extensions.html "Extensions"
 [Kubernetes Services]: https://kubernetes.io/docs/concepts/services-networking/service/ "Kubernetes Services"
 [Lazy vs Eager Evaluation]: https://docs.gradle.org/current/userguide/lazy_eager_evaluation.html "Lazy vs Eager Evaluation"
@@ -622,6 +651,7 @@ Initially Copilot wired that class in each task, for example, it modified `kindB
 [Services and Service Injection]: https://docs.gradle.org/current/userguide/service_injection.html "Services and Service Injection"
 [Sharing Build Logic]: https://docs.gradle.org/current/userguide/sharing_build_logic_between_subprojects.html "Sharing Build Logic"
 [Spotless Gradle Plugin]: https://github.com/diffplug/spotless/tree/main/plugin-gradle "Spotless Gradle Plugin"
-[StartKindTask]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt "StartKindTask"
+[StartKindTask class]: https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L29-L347 "StartKindTask class"
 [Version Catalogs]: https://docs.gradle.org/current/userguide/version_catalogs.html "Version Catalogs"
+[VS Code]: https://code.visualstudio.com/ "Visual Studio Code"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
