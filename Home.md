@@ -540,7 +540,7 @@ I'm not going to explain the [BinaryDownloader class], since I didn't write it. 
 
 ## Disclaimer (again)
 
-As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, and auditing links has been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this excercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps a lot.
+As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, and auditing links has been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this excercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot.
 
 Take a look at following files, if you are interested in Copilot configuration:
 
