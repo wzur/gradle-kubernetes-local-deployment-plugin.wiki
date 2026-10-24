@@ -666,5 +666,4 @@ W.
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
 
 [^1]: Pinglish is a term coined by a Polish writer [Melchior Wańkowicz](https://en.wikipedia.org/wiki/Melchior_Wa%C5%84kowicz), to describe how Polish immigrants would mix Polish and English.
-
 [^2]: I couldn't resist adding some Pinglish on purpose!
