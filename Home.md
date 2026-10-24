@@ -540,7 +540,7 @@ I'm not going to explain the [BinaryDownloader class], since I didn't write it. 
 
 ## (Another) Disclaimer
 
-As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot. It gives you a new perspective on the work of a non-hallucinating editor
+As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish[^1] to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot. It gives you a new perspective on the work of a non-hallucinating editor
 
 > [!NOTE]
 > IntelliJ is much better at catching spelling mistakes, at least in my personal setup. I use it for my own proofreading.
@@ -552,6 +552,12 @@ Take a look at the following files if you are interested in Copilot configuratio
 - [wiki-reference-section](./.github/skills/wiki-reference-section/SKILL.md) skill, it manages the `References` section below, because it grew to a really huge size!
 - [wiki-final-check](./.github/skills/wiki-final-check/SKILL.md) skill, to One Skill to rule them all!
 - [copilot-instructions](./.github/copilot-instructions.md), general configuration for Copilot.
+
+If you have questions, drop me a line.
+
+Thank you from the mountain![^2]
+
+W.
 
 ## References
 
@@ -658,3 +664,7 @@ Take a look at the following files if you are interested in Copilot configuratio
 [Version Catalogs]: https://docs.gradle.org/current/userguide/version_catalogs.html "Version Catalogs"
 [VS Code]: https://code.visualstudio.com/ "Visual Studio Code"
 [Writing Plugins]: https://docs.gradle.org/current/userguide/part7_writing_plugins.html "Writing Plugins"
+
+[^1]: Pinglish is a term coined by a Polish writer [Melchior Wańkowicz](https://en.wikipedia.org/wiki/Melchior_Wa%C5%84kowicz), to describe how Polish immigrants would mix Polish and English.
+
+[^2]: I couldn't resist adding some Pinglish on purpose!
