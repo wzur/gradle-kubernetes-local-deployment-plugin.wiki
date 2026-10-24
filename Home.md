@@ -22,7 +22,7 @@ The [Advanced Tutorial] is all about writing a binary plugin.
 Another topic I wanted to learn about was how sharing the build logic works, and there are two main entries:
 
 - The [Sharing Build Logic] page explains what `buildSrc` is and how it is special for Gradle.
-- The [Composite Builds] page talks about composite builds, and how they can be used to share build logic the same way as `buildSrc` does.
+- The [Composite Builds] page talks about composite builds and how they can be used to share build logic the same way as `buildSrc` does.
 
 > [!TIP]
 > Composite builds since Gradle 9 are the [recommended way][Composite Builds Recommendation] to structure and share custom build logic across projects. That guidance was a really good catch, deeply buried in the [Best Practices] index.
@@ -94,7 +94,7 @@ That way, the common parts are easier to manage, and you would not need to copy 
 
 Another use-case I wanted to try was a shared configuration of an external Gradle plugin. I chose [Spotless Gradle Plugin]. There was nothing particularly special about it. I just liked the idea of formatting the code, so it actually does something meaningful.
 
-The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts]. I wanted this plugin to be applied automatically by all my plugin subprojects, so I've added it to the [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts#L15). I don't want to cover configuration for Spotless here, because it is outside the scope of this document. Please take a look at the [Spotless Gradle Plugin] page and read its documentation.
+The configuration for Spotless is in [buildlogic.spotless-conventions.gradle.kts]. I wanted this plugin to be applied automatically by all my plugin subprojects, so I've added it to the [buildlogic.kotlin-gradle-plugin-conventions.gradle.kts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/build-logic/src/main/kotlin/buildlogic.kotlin-gradle-plugin-conventions.gradle.kts#L15). I don't want to cover configuration for Spotless here because it is outside the scope of this document. Please take a look at the [Spotless Gradle Plugin] page and read its documentation.
 
 > [!NOTE]
 > The trick with `configureKotlinCommon` came from GitHub Copilot. All I wanted was to avoid code duplication, and I learned something new!
@@ -180,7 +180,7 @@ Nothing groundbreaking, in fact `cacheRegistry` was modelled after `repositories
 
 ### Anatomy of a binary plugin
 
-The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off taking a break here and read some of these pages, at the very least the last one.
+The best sources of information about the development of a binary plugin are [Creating Plugin], [Writing Plugins], [Advanced Tutorial], and [Introduction to Plugins]. You will be much better off taking a break here and reading some of these pages, at the very least the last one.
 
 So, with the knowledge from these docs, the main entry in the project's binary plugin is [KindPlugin class]:
 
@@ -221,7 +221,7 @@ Inside the `apply` method, I've defined some tasks, as per initial requirements,
           }
 ```
 
-It is relatively short, because [another class][StartKindTask class] does the actual work. Here it simply configures that [StartKindTask class], passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
+It is relatively short because [another class][StartKindTask class] does the actual work. Here it simply configures that [StartKindTask class], passing configuration from the plugin extension. It shows the new, or perhaps just newer, internal API to define a new task (`project.tasks.register("taskName")`, instead of `project.task("taskName")`) and it saves the created Gradle task in a variable so it can be used elsewhere, just like the `prepareKindConfig` variable was used to define the dependency between starting Kind and preparing the configuration file for it.
 
 I'm sure you noticed all these `X.convention()` in the code. This is Gradle's way to [initialise variables in a (very) lazy way][Lazy vs Eager Evaluation]. The goal there is to calculate values only when they are needed, and when you use `convention()` method, it passes not a value, but a piece of code to get that later. If I had used `X.set()`, every required value would have been calculated too early, most likely.
 
@@ -244,7 +244,7 @@ There is another implementation for starting system commands in the [CommandRunn
 
 Another interesting point to mention is how [object properties](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L33-L51) have been defined.
 
-Firstly they are annotated with `@get:Input`, `@get:OutputFile` or similar annotations (I just discovered writing this paragraph `get:` means annotate only the Java getter). This helps Gradle to decide which properties it should consider when it checks if a task is up to date.
+Firstly, they are annotated with `@get:Input`, `@get:OutputFile` or similar annotations (I just discovered writing this paragraph `get:` means annotate only the Java getter). This helps Gradle to decide which properties it should consider when it checks if a task is up to date.
 
 Let's take the [nodePorts](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/task/StartKindTask.kt#L47) property as an example. Let's say a Kind cluster has already been started with `gradle startKind`. Gradle keeps track of that and, regardless of the [StartKindTask class] implementation, it won't start the task again if all properties stay as they were. But if I wanted to change the node ports, Gradle would notice and run the code in the [StartKindTask class] with a new list of ports to configure.
 
@@ -260,11 +260,11 @@ Another quotation:
 
 An example of that is in [configuring the location of the Kind configuration file](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L78) from the output of the `prepareKindConfig` task. It also means setting an [explicit dependency](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L73) between `startKind` and `prepareKindConfig` is not needed, actually.
 
-For more information about annotations, lazy initialisation, and other interesting stuff, see the [Implementing Custom Tasks] page. It is long, but packed with information.
+For more information about annotations, lazy initialisation, and other interesting stuff, see the [Implementing Custom Tasks] page. It is long but packed with information.
 
 ### Plugin extension
 
-So far I have covered the infrastructure of the [Kind] Gradle project (convention plugins), the plugin itself, and now it is time for its DSL. For whatever reason Gradle calls it [Plugin Extensions]. That plugin's DSL is what allows you, as a plugin user, to configure its behaviour, set different values from its defaults (erm - well, conventions).
+So far I have covered the infrastructure of the [Kind] Gradle project (convention plugins), the plugin itself, and now it is time for its DSL. For whatever reason, Gradle calls it [Plugin Extensions]. That plugin's DSL is what allows you, as a plugin user, to configure its behaviour, set different values from its defaults (erm - well, conventions).
 
 The plugin DSL is described in the plugin's [README] file, and I'm not going to duplicate that information here. The root element of its DSL is named after the tool it uses, which is simply `kind`, and that name is [defined in the KindPlugin](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L24-L28) class.
 
@@ -328,7 +328,7 @@ An instance of the [ObjectFactory] has to be injected into your extension as a [
 abstract class KindExtension @Inject constructor(objects: ObjectFactory)
 ```
 
-It is a little bit more complicated than simple values, but still straightforward. An example of using the `cloudProviderKind` extension in your build script would be:
+It is a little bit more complicated than simple values but still straightforward. An example of using the `cloudProviderKind` extension in your build script would be:
 
 ```kotlin
 kind {
@@ -490,7 +490,7 @@ abstract class KindExtension @Inject constructor(objects: ObjectFactory) {
 }
 ```
 
-I can offer little explanation of the `Action` interface at the moment. I understand intuitively what it does, but not exactly how - perhaps an indication I should start reading Kotlin documentation now. In any case, rather than immediately passing the the `cloudProviderKind` object to the action, the `cloudProviderKind` method flips the switch first and then executes the action. The tool is [configured](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L83-L86):
+I can offer little explanation of the `Action` interface at the moment. I understand intuitively what it does, but not exactly how - perhaps an indication I should start reading Kotlin documentation now. In any case, rather than immediately passing the `cloudProviderKind` object to the action, the `cloudProviderKind` method flips the switch first and then executes the action. The tool is [configured](https://github.com/wzur/gradle-kubernetes-local-deployment-plugin/blob/73dd6bfab176636dee60119c4ea6851a3f548f9f/gradle-kind-plugin/src/main/kotlin/io/github/wzur/gradle/kind/KindPlugin.kt#L83-L86):
 
 ```kotlin
 if (extension.cloudProviderKind.isRequested()) {
@@ -538,11 +538,14 @@ Initially Copilot wired that class in each task. For example, it modified  the `
 
 I'm not going to explain the [BinaryDownloader class], since I didn't write it. I understand what it does, but I haven’t spent time improving it. Perhaps later.
 
-## Disclaimer (again)
+## (Another) Disclaimer
 
-As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, and auditing links has been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this excercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot.
+As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot. It gives you a new perspective on the work of a non-hallucinating editor
 
-Take a look at following files, if you are interested in Copilot configuration:
+> [!NOTE]
+> IntelliJ is much better at catching spelling mistakes, at least in my personal setup. I use it for my own proofreading.
+
+Take a look at the following files if you are interested in Copilot configuration:
 
 - [wiki-page-link-audit](./.github/skills/wiki-page-link-audit/SKILL.md) skill, it checks if links are still valid and still in use
 - [wiki-proofreading](./.github/skills/wiki-proofreading/SKILL.md) skill, which checks spelling, English grama, and so on
