@@ -529,7 +529,7 @@ class KindPlugin : Plugin<Project> {
 }
 ```
 
-The `binary` attribute is lazily initialised by the [BinaryDownloader class], and it was created by the AI agent.
+The `binary` attribute is lazily initialised by the [BinaryDownloader class], which was created by the AI agent.
 
 Initially Copilot wired that class in each task. For example, it modified  the `kindBinary` of [StartKindTask class], which worked but was not easy to maintain going forward. Unfortunately, Copilot did not recognise that `StartKindTask`'s `kindBinary` was initialised from the extension, as was the corresponding property in each other task. Luckily, it was not hard to solve that with an additional prompt.
 
@@ -540,7 +540,7 @@ I'm not going to explain the [BinaryDownloader class], since I didn't write it. 
 
 ## (Another) Disclaimer
 
-As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with any Technical Writer, even with Copilot, helps to avoid a lot of silly mistakes.
+As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced (well, kind of) to use [VS Code] for authoring, for IntelliJ IDEA constantly suggested the whole sentences (well - I just fixed that!), which was not the point of this exercise. I'm not a native English speaker, you see, and working with any Technical Writer, even with Copilot, helps to avoid a lot of silly mistakes.
 
 > [!NOTE]
 > IntelliJ is much better at catching spelling mistakes, at least in my personal setup. I use it for my own proofreading.
