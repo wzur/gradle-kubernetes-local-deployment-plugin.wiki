@@ -540,14 +540,13 @@ I'm not going to explain the [BinaryDownloader class], since I didn't write it. 
 
 ## (Another) Disclaimer
 
-As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with an experienced Technical Writer like Copilot helps to avoid silly mistakes, a lot. It gives you a new perspective on the work of a non-hallucinating editor
+As my ongoing effort to start using AI agents, proofreading, management of the [References](#references) section, occasional translation from Pinglish to English, and auditing links have been outsourced to [GitHub Copilot]. I've been forced to use [VS Code] for authoring, kind of, for IntelliJ IDEA constantly suggested the whole sentences, which was not the point of this exercise. I'm not a native English speaker, you see, and working with any Technical Writer, even with Copilot, helps to avoid a lot of silly mistakes.
 
 > [!NOTE]
 > IntelliJ is much better at catching spelling mistakes, at least in my personal setup. I use it for my own proofreading.
 
 > [!NOTE]
 > Pinglish is a term coined by a Polish writer [Melchior Wańkowicz](https://en.wikipedia.org/wiki/Melchior_Wa%C5%84kowicz), to describe how Polish immigrants would mix Polish and English.
-
 
 Take a look at the following files if you are interested in Copilot configuration:
 
