@@ -512,7 +512,7 @@ if (!cloudProviderKindBinary.isPresent) {
 Apart from learning about Gradle's internals, I also wanted to try AI-assisted coding. Since I was already using [VS Code], [GitHub Copilot] was a natural choice.
 
 > [!NOTE]
-> GitHub Copilot is free for 200 credits each month. That's plenty for me!
+> GitHub Copilot is free for 200 credits each month. That's plenty for me! But don't tell anyone I have no idea what 200 credits means :-D
 
 But what should I ask Copilot to do?! It turned out I had a feature in mind that I wanted quickly: the plugin should download a specific version of [Kind] or [cloud-provider-kind] on demand if the corresponding binary was not already present.
 
